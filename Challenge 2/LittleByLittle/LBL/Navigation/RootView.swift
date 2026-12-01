@@ -1,0 +1,36 @@
+import SwiftUI
+import SwiftData
+
+/// Decides between the one-time onboarding flow and the main app, based purely on
+/// whether a ParentAccount exists and a PIN has been set — there's no separate
+/// "hasCompletedOnboarding" flag to drift out of sync with that.
+struct RootView: View {
+    @Query private var parents: [ParentAccount]
+    @State private var pinIsSet = PINStore.isSet
+
+    var body: some View {
+        if let parent = parents.first, pinIsSet {
+            MainFlow(parent: parent)
+        } else {
+            OnboardingFlow(onComplete: { pinIsSet = true })
+        }
+    }
+}
+
+/// Home is the Welcome "tap to begin" screen until the family creates their first goal,
+/// then it becomes the Goals carousel. Assumption: once a family has at least one goal we
+/// never show Welcome again, even if every goal is later completed.
+private struct MainFlow: View {
+    let parent: ParentAccount
+    @Query(sort: \Goal.createdAt) private var goals: [Goal]
+
+    var body: some View {
+        NavigationStack {
+            if goals.isEmpty {
+                WelcomeView(parent: parent)
+            } else {
+                GoalsCarouselView(parent: parent)
+            }
+        }
+    }
+}
