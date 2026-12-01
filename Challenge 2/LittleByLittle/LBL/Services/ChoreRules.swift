@@ -13,7 +13,7 @@ enum ChoreRules {
     /// the celebration screen.
     @discardableResult
     static func approve(_ chore: Chore, in context: ModelContext, now: Date = .now) -> Bool {
-        guard let goal = chore.goal else { return false }
+        guard let goal = chore.goal, chore.status != .approved else { return false }
         let savedBefore = goal.savedAmount
 
         chore.status = .approved
@@ -23,7 +23,9 @@ enum ChoreRules {
 
         let completion = ChoreCompletion(choreTitle: chore.title, value: chore.value, approvedAt: now, goal: goal)
         context.insert(completion)
-        goal.completions.append(completion)
+        if !goal.completions.contains(where: { $0.id == completion.id }) {
+            goal.completions.append(completion)
+        }
 
         if didReachGoal(goal, savedBefore: savedBefore) {
             goal.completedAt = now

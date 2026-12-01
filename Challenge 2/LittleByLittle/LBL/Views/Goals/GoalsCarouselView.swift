@@ -20,20 +20,36 @@ struct GoalsCarouselView: View {
         VStack(spacing: 20) {
             header
 
-            TabView(selection: $selectedGoalID) {
-                ForEach(goals) { goal in
-                    NavigationLink {
-                        ChoresListView(goal: goal)
-                    } label: {
-                        GoalCardView(goal: goal)
-                            .padding(.horizontal, 24)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 14) {
+                    ForEach(goals) { goal in
+                        NavigationLink {
+                            ChoresListView(goal: goal)
+                        } label: {
+                            GoalCardView(goal: goal)
+                        }
+                        .buttonStyle(.plain)
+                        .containerRelativeFrame(.horizontal)
+                        .id(goal.id)
                     }
-                    .buttonStyle(.plain)
-                    .tag(goal.id as UUID?)
                 }
+                .scrollTargetLayout()
             }
-            .tabViewStyle(.page(indexDisplayMode: goals.count > 1 ? .automatic : .never))
-            .frame(height: 300)
+            .contentMargins(.horizontal, goals.count > 1 ? 36 : 24, for: .scrollContent)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $selectedGoalID)
+            .frame(height: 290)
+
+            if goals.count > 1 {
+                HStack(spacing: 8) {
+                    ForEach(goals) { goal in
+                        Circle()
+                            .fill(goal.id == currentGoal?.id ? DesignSystem.Colors.primaryBlue : DesignSystem.Colors.cardBorder)
+                            .frame(width: 8, height: 8)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
 
             if let goal = currentGoal {
                 VStack(spacing: 16) {

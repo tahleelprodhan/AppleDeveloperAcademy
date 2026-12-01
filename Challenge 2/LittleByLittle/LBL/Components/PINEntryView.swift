@@ -68,7 +68,7 @@ struct PINEntryView: View {
     }
 
     private var hiddenTextField: some View {
-        TextField("", text: Binding(get: { digits.joined() }, set: handleInput))
+        TextField("", text: Binding(get: { digits.joined() }, set: { handleInput($0) }))
             .keyboardType(.numberPad)
             .focused($isFocused)
             .disabled(isLocked)

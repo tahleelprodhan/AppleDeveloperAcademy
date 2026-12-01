@@ -38,9 +38,14 @@ final class Goal: Identifiable {
 extension Goal {
     /// Sum of every approved chore for this goal. This is the single source of truth for
     /// "how much has been saved" — we never store a running total, so it can't drift out
-    /// of sync with the approval history.
+    /// of sync with the approval history. Deduplicates by id to protect against SwiftData
+    /// inverse-relationship double-insertion.
     var savedAmount: Decimal {
-        completions.reduce(Decimal(0)) { $0 + $1.value }
+        var seen = Set<UUID>()
+        return completions.reduce(Decimal(0)) { sum, completion in
+            guard seen.insert(completion.id).inserted else { return sum }
+            return sum + completion.value
+        }
     }
 
     /// Fraction of the price saved so far, clamped to [0, 1] so a progress bar never
@@ -52,6 +57,9 @@ extension Goal {
     }
 
     var choresSortedForDisplay: [Chore] {
-        chores.sorted { $0.sortOrder < $1.sortOrder }
+        var seen = Set<UUID>()
+        return chores
+            .filter { seen.insert($0.id).inserted }
+            .sorted { $0.sortOrder < $1.sortOrder }
     }
 }

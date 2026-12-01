@@ -63,8 +63,10 @@ struct AccountSettingsView: View {
             }
 
             #if DEBUG
-            Section("Debug") {
+            Section {
                 Button("Reset app", role: .destructive, action: wipeEverything)
+            } header: {
+                Text("Debug")
             } footer: {
                 Text("DEBUG builds only — lets us re-test onboarding without reinstalling.")
             }

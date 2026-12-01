@@ -171,9 +171,10 @@ private struct PhotoLibraryFallback: UIViewControllerRepresentable {
                 onCancel()
                 return
             }
-            provider.loadObject(ofClass: UIImage.self) { image, _ in
+            provider.loadObject(ofClass: UIImage.self) { object, _ in
+                let image = object as? UIImage
                 DispatchQueue.main.async {
-                    if let image = image as? UIImage {
+                    if let image {
                         self.onPick(image)
                     } else {
                         self.onCancel()
