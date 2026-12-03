@@ -145,6 +145,39 @@ struct LBLTests {
         #expect(dishes.status == .approved)
     }
 
+    // MARK: Creating a goal (step 3 rules)
+
+    private func draft(price: String, chores: [(String, String)]) -> NewGoalDraft {
+        let draft = NewGoalDraft()
+        draft.name = "Game console"
+        draft.priceText = price
+        draft.chores = chores.map { ChoreDraft(title: $0.0, priceText: $0.1) }
+        return draft
+    }
+
+    @Test func choresDoNotNeedToAddUpToThePrice() {
+        let goal = draft(price: "400", chores: [("Wash dishes", "10"), ("Walk the dog", "5")])
+        #expect(goal.canCreate)
+        #expect(goal.oneRoundTotal == 15)
+    }
+
+    @Test func needsAtLeastOneChore() {
+        #expect(!draft(price: "400", chores: []).canCreate)
+    }
+
+    @Test(arguments: [("", "10"), ("Vacuum", ""), ("Vacuum", "0"), ("Vacuum", "abc")])
+    func everyChoreNeedsANameAndAmount(chore: (String, String)) {
+        let goal = draft(price: "400", chores: [("Wash dishes", "10"), chore])
+        #expect(!goal.canCreate)
+    }
+
+    @Test func daysAtFullPaceRoundsUp() {
+        #expect(draft(price: "400", chores: [("Wash dishes", "10"), ("Walk the dog", "5")]).daysAtFullPace == 27)
+        #expect(draft(price: "30", chores: [("Wash dishes", "10"), ("Clean room", "20")]).daysAtFullPace == 1)
+        #expect(draft(price: "20", chores: [("Mow lawn", "25")]).daysAtFullPace == 1)
+        #expect(draft(price: "", chores: [("Mow lawn", "25")]).daysAtFullPace == nil)
+    }
+
     // MARK: PIN hashing (pure function, no Keychain)
 
     @Test func pinHashIsDeterministicAndSalted() {

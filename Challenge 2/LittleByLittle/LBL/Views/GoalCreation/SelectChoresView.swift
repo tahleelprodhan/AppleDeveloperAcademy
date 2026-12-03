@@ -9,8 +9,10 @@ struct GoalDraft {
     var chores: [(title: String, value: Decimal)]
 }
 
-/// Step 3 of creating a goal: add chores whose values add up to the exact goal price,
-/// then create the goal. Name, price and item come from the earlier steps via the draft.
+/// Step 3 of creating a goal: add the chores that earn money toward it, then create it.
+/// Chores can be repeated (each resets daily), so they don't need to add up to the price;
+/// the screen shows how long the goal takes if every chore is done each day.
+/// Name, price and item come from the earlier steps via the draft.
 struct SelectChoresView: View {
     @Bindable var draft: NewGoalDraft
     var onFinished: () -> Void
@@ -30,39 +32,6 @@ struct SelectChoresView: View {
 
     private var price: Decimal? { draft.price }
 
-    private var choresTotal: Decimal {
-        draft.chores.reduce(Decimal.zero) { sum, chore in
-            let value = MoneyInput.parse(chore.priceText) ?? 0
-            return sum + (value > 0 ? value : 0)
-        }
-    }
-
-    private var validChores: [(title: String, value: Decimal)] {
-        draft.chores.compactMap { chore in
-            let title = chore.title.trimmingCharacters(in: .whitespaces)
-            guard !title.isEmpty, let value = MoneyInput.parse(chore.priceText), value > 0 else { return nil }
-            return (title, value)
-        }
-    }
-
-    private var allChoresComplete: Bool {
-        !draft.chores.isEmpty && validChores.count == draft.chores.count
-    }
-
-    private var matchesGoalAmount: Bool {
-        guard let goalPrice = price, goalPrice > 0 else { return false }
-        return choresTotal == goalPrice
-    }
-
-    private var isValid: Bool {
-        draft.hasNameAndPrice && allChoresComplete && matchesGoalAmount
-    }
-
-    private var canAddMoreChores: Bool {
-        guard let goalPrice = price, goalPrice > 0 else { return true }
-        return choresTotal < goalPrice
-    }
-
     private var unusedSuggestions: [String] {
         let taken = Set(draft.chores.map { $0.title.lowercased() })
         return Self.suggestions.filter { !taken.contains($0.lowercased()) }
@@ -74,7 +43,7 @@ struct SelectChoresView: View {
                 StepHeader(
                     step: 3,
                     title: "Which chores earn it?",
-                    subtitle: "Add chores until they add up to the price."
+                    subtitle: "Chores can be done again every day, so a few is enough to start."
                 )
 
                 goalSummary
@@ -87,8 +56,8 @@ struct SelectChoresView: View {
         .background(DesignSystem.Colors.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
-                tieOutBanner
-                PrimaryButton(title: "Create Goal", isEnabled: isValid, action: createGoal)
+                planBanner
+                PrimaryButton(title: "Create Goal", isEnabled: draft.canCreate, action: createGoal)
             }
             .padding(.horizontal, DesignSystem.Metrics.screenPadding)
             .padding(.vertical, 12)
@@ -109,10 +78,8 @@ struct SelectChoresView: View {
                     .font(.headline)
                     .foregroundStyle(DesignSystem.Colors.navyText)
                 if let goalPrice = price, goalPrice > 0 {
-                    ProgressView(value: min(1, NSDecimalNumber(decimal: choresTotal / goalPrice).doubleValue))
-                        .tint(matchesGoalAmount ? DesignSystem.Colors.successGreen : DesignSystem.Colors.primaryBlue)
-                    Text("\(CurrencyFormatter.string(from: choresTotal)) of \(CurrencyFormatter.string(from: goalPrice)) planned")
-                        .font(.caption)
+                    Text("Goal: \(CurrencyFormatter.string(from: goalPrice))")
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -121,31 +88,32 @@ struct SelectChoresView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// What the chores add up to and how long the goal takes at full pace.
     @ViewBuilder
-    private var tieOutBanner: some View {
-        if let goalPrice = price, goalPrice > 0 {
-            let difference = goalPrice - choresTotal
-            HStack(spacing: 6) {
-                if difference == 0 {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(DesignSystem.Colors.successGreen)
-                    Text("Chores total \(CurrencyFormatter.string(from: choresTotal)) — matches goal")
-                        .foregroundStyle(DesignSystem.Colors.successGreen)
-                } else if difference > 0 {
-                    Image(systemName: "info.circle.fill")
-                        .foregroundStyle(DesignSystem.Colors.primaryBlue)
-                    Text("Add \(CurrencyFormatter.string(from: difference)) more in chores")
-                        .foregroundStyle(DesignSystem.Colors.navyText)
-                } else {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(DesignSystem.Colors.dangerRed)
-                    Text("\(CurrencyFormatter.string(from: -difference)) over the price — lower a chore")
-                        .foregroundStyle(DesignSystem.Colors.dangerRed)
-                }
+    private var planBanner: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if draft.chores.isEmpty {
+                Image(systemName: "info.circle.fill")
+                    .foregroundStyle(DesignSystem.Colors.primaryBlue)
+                Text("Add at least one chore to create the goal.")
+                    .foregroundStyle(DesignSystem.Colors.navyText)
+            } else if !draft.allChoresComplete {
+                Image(systemName: "exclamationmark.circle.fill")
+                    .foregroundStyle(DesignSystem.Colors.dangerRed)
+                Text("Give every chore a name and an amount.")
+                    .foregroundStyle(DesignSystem.Colors.dangerRed)
+            } else if let days = draft.daysAtFullPace, let goalPrice = price {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(DesignSystem.Colors.successGreen)
+                Text(days <= 1
+                     ? "Doing every chore once earns \(CurrencyFormatter.string(from: draft.oneRoundTotal)) — enough for the goal."
+                     : "Doing every chore once earns \(CurrencyFormatter.string(from: draft.oneRoundTotal)). At that pace: about \(days) days to \(CurrencyFormatter.string(from: goalPrice)).")
+                    .foregroundStyle(DesignSystem.Colors.navyText)
             }
-            .font(.caption.bold())
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .font(.caption.bold())
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var choreSection: some View {
@@ -164,10 +132,8 @@ struct SelectChoresView: View {
                 choreRow($chore)
             }
 
-            if canAddMoreChores {
-                newChoreRow
-                suggestionChips
-            }
+            newChoreRow
+            suggestionChips
         }
     }
 
@@ -278,11 +244,11 @@ struct SelectChoresView: View {
         }
         newChoreTitle = ""
         newChorePriceText = ""
-        focusedField = canAddMoreChores ? .newTitle : nil
+        focusedField = .newTitle
     }
 
     private func createGoal() {
-        guard let goalPrice = price, isValid else { return }
+        guard let goalPrice = price, draft.canCreate else { return }
         let goal = Goal(
             name: draft.name.trimmingCharacters(in: .whitespaces),
             price: goalPrice,
@@ -290,7 +256,7 @@ struct SelectChoresView: View {
             itemID: draft.item?.id
         )
         modelContext.insert(goal)
-        for (index, chore) in validChores.enumerated() {
+        for (index, chore) in draft.validChores.enumerated() {
             let choreModel = Chore(title: chore.title, value: chore.value, sortOrder: index, goal: goal)
             modelContext.insert(choreModel)
             if !goal.chores.contains(where: { $0.id == choreModel.id }) {

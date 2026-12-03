@@ -29,6 +29,39 @@ final class NewGoalDraft {
     /// True once there's something worth asking about before throwing it away.
     var hasProgress: Bool { !chores.isEmpty }
 
+    /// Chores with a name and a value above zero.
+    var validChores: [(title: String, value: Decimal)] {
+        chores.compactMap { chore in
+            let title = chore.title.trimmingCharacters(in: .whitespaces)
+            guard !title.isEmpty, let value = MoneyInput.parse(chore.priceText), value > 0 else { return nil }
+            return (title, value)
+        }
+    }
+
+    /// At least one chore, and every chore on the list has a name and a price.
+    var allChoresComplete: Bool {
+        !chores.isEmpty && validChores.count == chores.count
+    }
+
+    /// Chores don't have to add up to the price: each one can be done again every day
+    /// (see ChoreRules.resetStaleApprovals), so a few small chores can pay for a big goal.
+    var canCreate: Bool { hasNameAndPrice && allChoresComplete }
+
+    /// What doing every chore once pays.
+    var oneRoundTotal: Decimal {
+        validChores.reduce(Decimal.zero) { $0 + $1.value }
+    }
+
+    /// How many days the goal takes if every chore is done once a day, the fastest pace
+    /// the daily reset allows. Nil until there's a price and at least one priced chore.
+    var daysAtFullPace: Int? {
+        guard let price, price > 0, oneRoundTotal > 0 else { return nil }
+        var days = price / oneRoundTotal
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &days, 0, .up)
+        return NSDecimalNumber(decimal: rounded).intValue
+    }
+
     func choose(_ newItem: GoalItem?) {
         // Picking the same thing again (after going Back) keeps the parent's edits.
         guard newItem != item || name.isEmpty else { return }
