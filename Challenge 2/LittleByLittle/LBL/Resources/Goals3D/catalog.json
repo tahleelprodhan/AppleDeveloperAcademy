@@ -1,0 +1,83 @@
+[
+  {
+    "id": "bike",
+    "name": "Bike",
+    "goalName": "New bike",
+    "suggestedPrice": 300,
+    "author": "Poly by Google",
+    "license": "CC BY 3.0",
+    "source": "https://poly.pizza/m/19VoUuA2pcN"
+  },
+  {
+    "id": "phone",
+    "name": "Phone",
+    "goalName": "New phone",
+    "suggestedPrice": 500,
+    "author": "Quaternius",
+    "license": "CC0 1.0",
+    "source": "https://poly.pizza/m/k2kgBepoMU"
+  },
+  {
+    "id": "console",
+    "name": "Console",
+    "goalName": "Game console",
+    "suggestedPrice": 400,
+    "author": "Paul Spooner",
+    "license": "CC BY 3.0",
+    "source": "https://poly.pizza/m/8QtaCh2s3sm"
+  },
+  {
+    "id": "skateboard",
+    "name": "Skateboard",
+    "goalName": "Skateboard",
+    "suggestedPrice": 80,
+    "author": "Poly by Google",
+    "license": "CC BY 3.0",
+    "source": "https://poly.pizza/m/aAjfpOZVPDd"
+  },
+  {
+    "id": "headphones",
+    "name": "Headphones",
+    "goalName": "New headphones",
+    "suggestedPrice": 80,
+    "author": "CreativeTrio",
+    "license": "CC0 1.0",
+    "source": "https://poly.pizza/m/PSsWSIAYIL"
+  },
+  {
+    "id": "guitar",
+    "name": "Guitar",
+    "goalName": "My first guitar",
+    "suggestedPrice": 150,
+    "author": "nudtanunStudent",
+    "license": "CC BY 3.0",
+    "source": "https://poly.pizza/m/kcGY8EfXDO"
+  },
+  {
+    "id": "soccerball",
+    "name": "Soccer ball",
+    "goalName": "Soccer ball",
+    "suggestedPrice": 30,
+    "author": "jeremy",
+    "license": "CC BY 3.0",
+    "source": "https://poly.pizza/m/9z5905buuy3"
+  },
+  {
+    "id": "tablet",
+    "name": "Tablet",
+    "goalName": "Tablet",
+    "suggestedPrice": 330,
+    "author": "Poly by Google",
+    "license": "CC BY 3.0",
+    "source": "https://poly.pizza/m/dTjviKNzecd"
+  },
+  {
+    "id": "sneakers",
+    "name": "Sneakers",
+    "goalName": "New sneakers",
+    "suggestedPrice": 90,
+    "author": "Poly by Google",
+    "license": "CC BY 3.0",
+    "source": "https://poly.pizza/m/2cAXk_gG3Eh"
+  }
+]

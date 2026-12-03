@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Screen 08: the first step of getting a chore approved. The child picks whether a
-/// parent is here now (In person) or away (Send a photo).
+/// The first step of getting a chore approved: the kid picks whether a parent is here
+/// now (In person) or away (Send a photo).
 struct ChooseMethodSheet: View {
     let chore: Chore
-    /// A parent entered their PIN in person — chore is fully approved, close everything.
-    /// Passes whether this approval just reached the goal.
+    /// A parent typed their PIN in person, so the chore is approved; close everything.
+    /// Tells the caller whether this approval reached the goal.
     var onApproved: (Bool) -> Void
     /// A photo was uploaded for later review — close everything and show a toast.
     var onPhotoSubmitted: () -> Void
@@ -18,7 +18,7 @@ struct ChooseMethodSheet: View {
         VStack(spacing: 24) {
             Image(systemName: "lock.fill")
                 .font(.title2)
-                .foregroundStyle(DesignSystem.Colors.navyText)
+                .foregroundStyle(DesignSystem.Colors.onAccent)
                 .frame(width: 56, height: 56)
                 .background(Circle().fill(DesignSystem.Colors.accentYellow))
 
@@ -86,8 +86,8 @@ struct ChooseMethodSheet: View {
     }
 }
 
-/// The small "[Chore] / [caption] $[value]" card reused on the choose-method, in-person,
-/// and review screens.
+/// The small card with the chore's name, a caption and its amount, used on the
+/// approval screens.
 struct ChoreSummaryCard: View {
     let chore: Chore
     var caption: String

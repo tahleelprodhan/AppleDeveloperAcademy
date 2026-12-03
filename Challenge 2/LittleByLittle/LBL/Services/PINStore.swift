@@ -6,10 +6,9 @@ enum PINStoreError: Error {
     case keychainWrite(OSStatus)
 }
 
-/// Stores the parent's 4-digit PIN as a salted SHA-256 hash in the Keychain.
-/// The raw PIN is never written to SwiftData, UserDefaults, or logged anywhere —
-/// that's a hard privacy requirement, not just good practice, since a parent's PIN
-/// is the only thing standing between a child and approving their own chores.
+/// Saves the parent's 4-digit PIN in the Keychain, as a salted SHA-256 hash instead of
+/// the PIN itself. The real PIN is never saved or logged anywhere: it's the only thing
+/// stopping a kid from approving their own chores.
 enum PINStore {
     private static let service = "com.lbl.app.LBL.parentPIN"
     private static let hashAccount = "pinHash"
@@ -37,8 +36,8 @@ enum PINStore {
         delete(account: saltAccount)
     }
 
-    /// Exposed (rather than private) so PINHashingTests can check the hash is salted,
-    /// deterministic for a given salt, and different for different PINs.
+    /// Not private so the unit tests can check the hash is salted, always the same for the
+    /// same salt, and different for different PINs.
     static func hash(pin: String, salt: Data) -> Data {
         var data = salt
         data.append(Data(pin.utf8))
@@ -56,7 +55,7 @@ enum PINStore {
     }
 
     private static func write(_ data: Data, account: String) throws {
-        delete(account: account) // keep set() idempotent — no duplicate-item errors on PIN change
+        delete(account: account) // remove any old value first, so saving a new PIN never fails
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -66,9 +65,9 @@ enum PINStore {
         ]
         let status = SecItemAdd(query as CFDictionary, nil)
         if status == errSecSuccess { return }
-        // Unsigned simulator builds (CODE_SIGNING_ALLOWED = NO) lack Keychain entitlements
-        // and fail with errSecMissingEntitlement (-34018). Fall back to storing only the
-        // salted SHA-256 hash + salt in UserDefaults so PIN verification still works.
+        // Builds without Keychain access (e.g. unsigned builds) fail with
+        // errSecMissingEntitlement (-34018). In that case we save only the salted hash and
+        // salt in UserDefaults, so checking the PIN still works.
         if status == errSecMissingEntitlement {
             UserDefaults.standard.set(data, forKey: fallbackKey(for: account))
             return

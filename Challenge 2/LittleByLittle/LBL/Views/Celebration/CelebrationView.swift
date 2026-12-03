@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Screen 16: shown full-screen the moment an approval brings savedAmount at or above
-/// the goal's price (ChoreRules.didReachGoal). "Continue" just dismisses — the goal is
-/// already marked completed by the time this screen appears.
+/// Full-screen celebration shown the moment an approval reaches the goal's price.
+/// "Continue" just closes it; the goal is already marked as reached.
 struct CelebrationView: View {
     let goal: Goal
 
@@ -23,11 +22,12 @@ struct CelebrationView: View {
                 ZStack {
                     Circle()
                         .fill(DesignSystem.Colors.accentYellow)
-                        .frame(width: 120, height: 120)
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 52))
-                        .foregroundStyle(DesignSystem.Colors.navyText)
+                        .frame(width: 180, height: 180)
+                    GoalArtwork(goal: goal)
+                        .frame(width: 130, height: 130)
+                        .clipShape(Circle())
                 }
+                .accessibilityHidden(true)
 
                 VStack(spacing: 8) {
                     Text("Goal reached!")

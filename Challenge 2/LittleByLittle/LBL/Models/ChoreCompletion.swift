@@ -1,10 +1,9 @@
 import Foundation
 import SwiftData
 
-/// One permanent record of a chore being approved. We keep the chore's title and value
-/// as a copy (rather than only pointing at the Chore) so History stays accurate even if
-/// a chore is later renamed or removed. This is what "$ saved" and the History screen
-/// are built from.
+/// A permanent record of one approved chore. It copies the chore's name and amount so
+/// History stays correct even if the chore is renamed or deleted later. The "saved"
+/// total and the History screen are both built from these.
 @Model
 final class ChoreCompletion: Identifiable {
     var id: UUID

@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// Screen 05: the parent PIN is the only thing that actually creates the Goal and its
-/// Chore rows in SwiftData — nothing from screen 04 is persisted before this succeeds.
+/// Not used by the app anymore: goals are now created without asking for the PIN.
+/// It used to ask for the parent PIN before saving a goal and its chores.
 struct CreateGoalPINView: View {
     let draft: GoalDraft
     var onFinished: () -> Void

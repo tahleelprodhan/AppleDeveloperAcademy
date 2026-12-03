@@ -1,73 +1,71 @@
 import SwiftUI
 
-/// Screen 03. Shown right after onboarding, and again as "home" any time there is no
-/// goal yet. Once a goal exists, RootView shows the Goals carousel instead.
+/// The home screen before the family has a goal: a closed cardboard box. Tapping it
+/// opens the flaps and starts creating the first goal. After that, RootView shows the
+/// goals home instead.
 struct WelcomeView: View {
     let parent: ParentAccount
 
+    @State private var boxIsOpen = false
     @State private var showingCreateGoal = false
     @State private var showingSettings = false
     @State private var showingHistory = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 24) {
-            HStack {
-                Spacer()
-                Button { showingSettings = true } label: {
-                    Image(systemName: "person.crop.circle.fill")
-                        .font(.title2)
-                        .foregroundStyle(DesignSystem.Colors.primaryBlue)
-                }
-                .frame(minWidth: DesignSystem.Metrics.minTapTarget, minHeight: DesignSystem.Metrics.minTapTarget)
-                .accessibilityLabel("Account settings")
+        VStack(spacing: 0) {
+            HomeHeader(title: "Little by Little", onHistory: { showingHistory = true }, onSettings: { showingSettings = true })
+
+            Spacer(minLength: 16)
+
+            VStack(spacing: 8) {
+                Text("What are you\nsaving for?")
+                    .font(DesignSystem.Typography.headline(36))
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(DesignSystem.Colors.navyText)
+                Text("Open the box to choose your goal.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
+            .padding(.horizontal, DesignSystem.Metrics.screenPadding)
 
-            Spacer()
+            GoalStageView(
+                subject: .box,
+                isOpen: boxIsOpen,
+                accessibilityLabel: "Cardboard box. Opens to choose a goal.",
+                isActive: !(showingCreateGoal || showingSettings || showingHistory),
+                onTap: openBox
+            )
+            .frame(height: 340)
 
-            Text("Welcome!")
-                .font(DesignSystem.Typography.headline(36))
-                .foregroundStyle(DesignSystem.Colors.navyText)
+            PrimaryButton(title: "Choose a goal", action: openBox)
+                .padding(.horizontal, DesignSystem.Metrics.screenPadding)
 
-            Button { showingCreateGoal = true } label: {
-                VStack(spacing: 16) {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 56))
-                        .foregroundStyle(DesignSystem.Colors.accentYellow)
-                    Text("Tap to begin")
-                        .font(.title3.bold())
-                        .foregroundStyle(.white)
-                }
-                .frame(maxWidth: .infinity)
-                .frame(height: 300)
-                .background(DesignSystem.Colors.primaryBlue)
-                .clipShape(RoundedRectangle(cornerRadius: 28))
-            }
-            .accessibilityLabel("Tap to begin, create your first goal")
-
-            Text("Your goal image will appear here\nafter you create a goal")
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-
-            Spacer()
-
-            Button("View history") { showingHistory = true }
-                .font(.subheadline.bold())
-                .foregroundStyle(DesignSystem.Colors.primaryBlue)
-                .frame(minHeight: DesignSystem.Metrics.minTapTarget)
+            Spacer(minLength: 24)
         }
-        .padding(DesignSystem.Metrics.screenPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DesignSystem.Colors.background.ignoresSafeArea())
-        .navigationBarBackButtonHidden(true)
-        .sheet(isPresented: $showingCreateGoal) {
-            NavigationStack { SelectChoresView(onFinished: { showingCreateGoal = false }) }
+        .background(HomeBackground())
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showingCreateGoal, onDismiss: { boxIsOpen = false }) {
+            NewGoalFlow(onFinished: { showingCreateGoal = false })
         }
         .sheet(isPresented: $showingSettings) {
             NavigationStack { AccountSettingsView(parent: parent) }
         }
         .sheet(isPresented: $showingHistory) {
             NavigationStack { HistoryView() }
+        }
+    }
+
+    /// Opens the flaps first, then slides up the goal picker once they've swung open, as if
+    /// the next step came out of the box.
+    private func openBox() {
+        guard !boxIsOpen else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        boxIsOpen = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 550))
+            showingCreateGoal = true
         }
     }
 }

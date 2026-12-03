@@ -22,6 +22,8 @@
 	<string>Little By Little uses the camera so your child can show a parent that a chore is finished. Photos are kept on this device and deleted once a chore is approved or rejected.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Little By Little lets you choose a photo for a goal, or pick a chore photo if the camera isn't available.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

@@ -1,0 +1,11 @@
+# macOS Finder metadata
+.DS_Store
+
+# Xcode per-user state (window layout, breakpoints) — differs for every person
+xcuserdata/
+*.xcuserstate
+
+# Build output
+DerivedData/
+build/
+*.xcresult

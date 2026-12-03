@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The yellow capsule button used for every primary action (Next, Create, Approve...).
+/// The yellow pill button used for main actions (Next, Create, Approve…).
 struct PrimaryButton: View {
     let title: String
     var isEnabled: Bool = true
@@ -10,7 +10,7 @@ struct PrimaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(.headline)
-                .foregroundStyle(DesignSystem.Colors.navyText)
+                .foregroundStyle(DesignSystem.Colors.onAccent)
                 .frame(maxWidth: .infinity)
                 .frame(height: DesignSystem.Metrics.buttonHeight)
         }
@@ -22,7 +22,7 @@ struct PrimaryButton: View {
     }
 }
 
-/// The red outlined button used for destructive choices (Reject).
+/// Red outlined button for destructive choices (Reject).
 struct DestructiveButton: View {
     let title: String
     let action: () -> Void
@@ -41,7 +41,7 @@ struct DestructiveButton: View {
     }
 }
 
-/// The solid-red button used inside the reject sheet itself ("Reject chore").
+/// Solid red button used inside the reject sheet ("Reject chore").
 struct DestructiveFilledButton: View {
     let title: String
     let action: () -> Void

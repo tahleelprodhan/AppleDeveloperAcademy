@@ -1,14 +1,10 @@
 import SwiftUI
 
-/// Screen 02. Asks for the PIN twice to confirm, reusing PINEntryView for both entries so
-/// the mismatch case gets the same shake/clear treatment as every other wrong-PIN moment.
-/// Per the PIN behavior spec (which wins over the mockup for behavior), entry auto-submits
-/// on the 4th digit; "Complete Set Up" is shown to match the mockup but the flow advances
-/// automatically once the confirmation matches.
+/// The only setup screen: the parent picks a PIN and types it again to confirm. It moves
+/// on by itself after the 4th digit, and a mismatch shakes and clears like any wrong PIN.
 struct SetPINView: View {
     var onComplete: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
     @State private var stage: Stage = .enter
     @State private var firstPIN = ""
 
@@ -16,19 +12,21 @@ struct SetPINView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            Button("Close") { dismiss() }
-                .font(.subheadline.bold())
-                .foregroundStyle(DesignSystem.Colors.primaryBlue)
-
             Spacer()
 
             VStack(spacing: 10) {
-                Text("Set a PIN to\nmanage your account")
+                Image(systemName: "lock.fill")
+                    .font(.title2)
+                    .foregroundStyle(DesignSystem.Colors.onAccent)
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(DesignSystem.Colors.accentYellow))
+                    .padding(.bottom, 6)
+                Text(stage == .enter ? "Create a parent PIN" : "Enter it again")
                     .font(DesignSystem.Typography.headline())
                     .multilineTextAlignment(.center)
                     .foregroundStyle(DesignSystem.Colors.navyText)
                 Text(stage == .enter
-                     ? "Parents use this PIN to approve chores."
+                     ? "Parents use it to approve chores. Kids shouldn't know it."
                      : "Enter it again to confirm.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -36,30 +34,27 @@ struct SetPINView: View {
             }
             .frame(maxWidth: .infinity)
 
-            HStack {
-                Spacer()
-                switch stage {
-                case .enter:
-                    PINEntryView(verify: { pin in
-                        firstPIN = pin
-                        return true
-                    }, onSuccess: {
-                        stage = .confirm
-                    })
-                    .id("enter")
-                case .confirm:
-                    PINEntryView(verify: { $0 == firstPIN }, onSuccess: {
+            PINEntryView(
+                verify: { pin in
+                    switch stage {
+                    case .enter: firstPIN = pin; return true
+                    case .confirm: return pin == firstPIN
+                    }
+                },
+                onSuccess: {
+                    switch stage {
+                    case .enter: stage = .confirm
+                    case .confirm:
                         try? PINStore.set(firstPIN)
                         onComplete()
-                    })
-                    .id("confirm")
-                }
-                Spacer()
-            }
+                    }
+                },
+                resetKey: stage == .enter ? 0 : 1
+            )
+            .frame(maxWidth: .infinity)
 
             Spacer()
-
-            PrimaryButton(title: "Complete Set Up", isEnabled: false) {}
+            Spacer()
         }
         .padding(DesignSystem.Metrics.screenPadding)
         .background(DesignSystem.Colors.background.ignoresSafeArea())

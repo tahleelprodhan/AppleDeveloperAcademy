@@ -1,8 +1,7 @@
 import UIKit
 
-/// Goal photos and chore photos only need to look good at the small sizes the mockups
-/// use, so we downscale and JPEG-compress before saving — keeping SwiftData's on-device
-/// store small instead of storing full-resolution camera/library images.
+/// Shrinks and compresses photos before saving them. They're only shown small, so this
+/// keeps the app's storage small instead of saving full-size camera photos.
 enum ImageCompression {
     static func jpegData(from image: UIImage, maxDimension: CGFloat = 1200, quality: CGFloat = 0.7) -> Data? {
         let resized = resized(image, maxDimension: maxDimension)

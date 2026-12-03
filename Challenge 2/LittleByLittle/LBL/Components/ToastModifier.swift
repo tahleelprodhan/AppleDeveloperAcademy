@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The dark capsule toast used for "Photo uploaded" and "Chore sent back" — appears over
-/// the current screen and dismisses itself after a couple of seconds.
+/// The dark pill message ("Photo uploaded", "Chore sent back") that appears over the
+/// screen and disappears on its own after a couple of seconds.
 struct ToastModifier: ViewModifier {
     @Binding var isPresented: Bool
     let message: String

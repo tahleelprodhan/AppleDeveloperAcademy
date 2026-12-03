@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Screen 07: the compact goal card, progress bar, and the chore list itself. Tapping a
-/// to-do or sent-back chore starts the approval flow; tapping a waiting chore opens the
-/// parent review for it.
+/// A goal's chores screen: the goal banner, progress, and the list of chores. Tapping a
+/// to-do or sent-back chore starts getting it approved; tapping a waiting one opens the
+/// parent review.
 struct ChoresListView: View {
     let goal: Goal
 
@@ -39,7 +39,7 @@ struct ChoresListView: View {
             .padding(DesignSystem.Metrics.screenPadding)
         }
         .background(DesignSystem.Colors.background.ignoresSafeArea())
-        .navigationTitle("Goals")
+        .navigationTitle(goal.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { ChoreRules.resetStaleApprovals(for: goal) }
         .toast(isPresented: Binding(get: { toastMessage != nil }, set: { if !$0 { toastMessage = nil } }),
@@ -89,8 +89,8 @@ struct ChoresListView: View {
     }
 }
 
-/// One chore row: title, value, a status icon, and — only when the chore was sent back —
-/// a red border and the parent's note.
+/// One chore row: name, amount and a status icon. A sent-back chore also gets a red
+/// border and the parent's note.
 struct ChoreRow: View {
     let chore: Chore
 

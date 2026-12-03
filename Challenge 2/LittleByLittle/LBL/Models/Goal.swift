@@ -8,9 +8,11 @@ final class Goal: Identifiable {
     var price: Decimal
     @Attribute(.externalStorage) var photo: Data?
     var createdAt: Date
-    /// Set once savedAmount reaches price; drives the "completed" state and keeps a
-    /// finished goal from re-triggering the celebration screen.
+    /// When the goal was reached. Also stops the celebration from showing twice.
     var completedAt: Date?
+    /// The catalog item shown in 3D (e.g. "bike"). Nil for a "Something else" goal,
+    /// which shows the parent's photo or the cardboard box instead.
+    var itemID: String?
 
     @Relationship(deleteRule: .cascade, inverse: \Chore.goal)
     var chores: [Chore] = []
@@ -24,7 +26,8 @@ final class Goal: Identifiable {
         price: Decimal,
         photo: Data? = nil,
         createdAt: Date = .now,
-        completedAt: Date? = nil
+        completedAt: Date? = nil,
+        itemID: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -32,14 +35,14 @@ final class Goal: Identifiable {
         self.photo = photo
         self.createdAt = createdAt
         self.completedAt = completedAt
+        self.itemID = itemID
     }
 }
 
 extension Goal {
-    /// Sum of every approved chore for this goal. This is the single source of truth for
-    /// "how much has been saved" — we never store a running total, so it can't drift out
-    /// of sync with the approval history. Deduplicates by id to protect against SwiftData
-    /// inverse-relationship double-insertion.
+    /// Total of every approved chore for this goal. It's added up from the approval
+    /// history instead of kept as a running total, so it can never get out of sync.
+    /// Each record is counted once, because SwiftData can occasionally list one twice.
     var savedAmount: Decimal {
         var seen = Set<UUID>()
         return completions.reduce(Decimal(0)) { sum, completion in
@@ -48,8 +51,8 @@ extension Goal {
         }
     }
 
-    /// Fraction of the price saved so far, clamped to [0, 1] so a progress bar never
-    /// overshoots even if a goal somehow ends up over-saved.
+    /// How much of the price is saved, from 0 to 1. Capped at 1 so the progress bar
+    /// never overflows.
     var progress: Double {
         guard price > 0 else { return 0 }
         let fraction = (savedAmount / price) as NSDecimalNumber

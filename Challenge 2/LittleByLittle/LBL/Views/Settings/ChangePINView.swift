@@ -1,15 +1,14 @@
 import SwiftUI
 
-/// Reused from Account Settings to change the parent PIN: verify the current one, then
-/// enter a new one twice, same confirm pattern as SetPINView.
+/// Changes the parent PIN from Account settings: enter the current PIN, then the new
+/// one twice.
 struct ChangePINView: View {
     var onComplete: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
     @State private var stage: Stage = .verifyCurrent
     @State private var newPIN = ""
 
-    private enum Stage { case verifyCurrent, enterNew, confirmNew }
+    private enum Stage: Int { case verifyCurrent, enterNew, confirmNew }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -24,29 +23,36 @@ struct ChangePINView: View {
                     .multilineTextAlignment(.center)
             }
 
-            switch stage {
-            case .verifyCurrent:
-                PINEntryView(verify: PINStore.verify, onSuccess: { stage = .enterNew })
-                    .id("current")
-            case .enterNew:
-                PINEntryView(verify: { newPIN = $0; return true }, onSuccess: { stage = .confirmNew })
-                    .id("new")
-            case .confirmNew:
-                PINEntryView(verify: { $0 == newPIN }, onSuccess: {
-                    try? PINStore.set(newPIN)
-                    onComplete()
-                })
-                .id("confirm")
-            }
+            .contentTransition(.opacity)
+            .animation(.easeInOut(duration: 0.2), value: stage)
 
+            PINEntryView(verify: verify, onSuccess: advance, resetKey: stage.rawValue)
+
+            Spacer()
             Spacer()
         }
         .padding(DesignSystem.Metrics.screenPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DesignSystem.Colors.background.ignoresSafeArea())
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button("Cancel") { dismiss() }
-            }
+        .navigationTitle("Change PIN")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func verify(_ pin: String) -> Bool {
+        switch stage {
+        case .verifyCurrent: return PINStore.verify(pin)
+        case .enterNew: newPIN = pin; return true
+        case .confirmNew: return pin == newPIN
+        }
+    }
+
+    private func advance() {
+        switch stage {
+        case .verifyCurrent: stage = .enterNew
+        case .enterNew: stage = .confirmNew
+        case .confirmNew:
+            try? PINStore.set(newPIN)
+            onComplete()
         }
     }
 

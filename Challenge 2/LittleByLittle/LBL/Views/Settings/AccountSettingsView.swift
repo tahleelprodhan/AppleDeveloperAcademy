@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
-/// Reached from the profile icon on Welcome/Goals. Lets a parent edit their own profile,
-/// change the PIN, or wipe every bit of data this app has stored on the device.
+/// Opened from the profile icon on the home screens. A parent can edit their profile,
+/// change the PIN, or delete everything the app has saved on this phone.
 struct AccountSettingsView: View {
     let parent: ParentAccount
 
@@ -15,6 +15,7 @@ struct AccountSettingsView: View {
     @State private var photoData: Data?
     @State private var photoPickerItem: PhotosPickerItem?
     @State private var showingChangePIN = false
+    @State private var showingPINChanged = false
     @State private var showingDeletePIN = false
     @State private var showingDeleteConfirm = false
 
@@ -28,26 +29,27 @@ struct AccountSettingsView: View {
     var body: some View {
         Form {
             Section {
+                let currentPhoto = photoData
                 HStack {
                     Spacer()
                     PhotosPicker(selection: $photoPickerItem, matching: .images) {
-                        VStack(spacing: 8) {
-                            avatar
-                            Text("Change photo").font(.caption.bold())
-                        }
+                        ParentAvatarLabel(photoData: currentPhoto)
                     }
                     Spacer()
                 }
                 .onChange(of: photoPickerItem) { _, newItem in
                     Task {
-                        if let data = try? await newItem?.loadTransferable(type: Data.self) {
-                            photoData = data
+                        if let data = try? await newItem?.loadTransferable(type: Data.self),
+                           let image = UIImage(data: data) {
+                            photoData = ImageCompression.jpegData(from: image, maxDimension: 400)
                         }
                     }
                 }
 
-                TextField("Name", text: $name)
-                TextField("Email", text: $email)
+                TextField("Name (optional)", text: $name)
+                    .textContentType(.name)
+                TextField("Email (optional)", text: $email)
+                    .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
             }
@@ -60,6 +62,10 @@ struct AccountSettingsView: View {
                 Button("Delete all data", role: .destructive) { showingDeletePIN = true }
             } footer: {
                 Text("Permanently removes your account, every goal, chore, and the approval history from this device.")
+            }
+
+            Section("About") {
+                NavigationLink("3D model credits") { ModelCreditsView() }
             }
 
             #if DEBUG
@@ -82,9 +88,13 @@ struct AccountSettingsView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingChangePIN) {
-            NavigationStack { ChangePINView(onComplete: { showingChangePIN = false }) }
+        .navigationDestination(isPresented: $showingChangePIN) {
+            ChangePINView(onComplete: {
+                showingChangePIN = false
+                showingPINChanged = true
+            })
         }
+        .toast(isPresented: $showingPINChanged, message: "PIN changed")
         .sheet(isPresented: $showingDeletePIN) {
             DeleteDataPINSheet(onVerified: {
                 showingDeletePIN = false
@@ -97,20 +107,6 @@ struct AccountSettingsView: View {
         } message: {
             Text("This can't be undone.")
         }
-    }
-
-    private var avatar: some View {
-        Group {
-            if let photoData, let uiImage = UIImage(data: photoData) {
-                Image(uiImage: uiImage).resizable().scaledToFill()
-            } else {
-                Image(systemName: "person.crop.circle.fill")
-                    .resizable()
-                    .foregroundStyle(DesignSystem.Colors.primaryBlue.opacity(0.4))
-            }
-        }
-        .frame(width: 80, height: 80)
-        .clipShape(Circle())
     }
 
     private func saveProfile() {
@@ -127,7 +123,60 @@ struct AccountSettingsView: View {
     }
 }
 
-/// A lightweight PIN gate shown before the destructive "delete everything" alert.
+/// The parent's photo (or a placeholder) with "Add photo" or "Change photo" under it.
+private struct ParentAvatarLabel: View {
+    let photoData: Data?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Group {
+                if let photoData, let uiImage = UIImage(data: photoData) {
+                    Image(uiImage: uiImage).resizable().scaledToFill()
+                } else {
+                    Image(systemName: "person.crop.circle.fill")
+                        .resizable()
+                        .foregroundStyle(DesignSystem.Colors.primaryBlue.opacity(0.4))
+                }
+            }
+            .frame(width: 80, height: 80)
+            .clipShape(Circle())
+            Text(photoData == nil ? "Add photo" : "Change photo").font(.caption.bold())
+        }
+    }
+}
+
+/// Credits for the 3D goal models. Most are CC BY, so we must credit the authors.
+private struct ModelCreditsView: View {
+    var body: some View {
+        List {
+            Section {
+                ForEach(GoalItem.catalog) { item in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.name).font(.headline)
+                        Text("by \(item.author ?? "Unknown") · \(item.license ?? "")")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        if let source = item.source {
+                            // Plain text, not a link: apps in the Kids category can't send people
+                            // to the web without a parental gate.
+                            Text(source)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+            } footer: {
+                Text("Models were converted, recoloured and resized for this app.")
+            }
+        }
+        .navigationTitle("3D model credits")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Asks for the PIN before the "delete everything" warning, so a kid can't wipe the app.
 private struct DeleteDataPINSheet: View {
     var onVerified: () -> Void
 

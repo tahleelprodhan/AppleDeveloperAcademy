@@ -1,11 +1,11 @@
 import SwiftUI
+import SwiftData
 
-/// Screen 13: a parent reviews a submitted photo and either approves it (requires the
-/// PIN) or rejects it (also requires the PIN first, then an optional note via
-/// RejectSheet).
+/// A parent looks at a submitted photo and approves it or sends it back. Both need the
+/// PIN; sending back also asks for an optional note (RejectSheet).
 struct ParentReviewView: View {
     let chore: Chore
-    /// Passes whether this approval just reached the goal.
+    /// Tells the caller whether this approval reached the goal.
     var onApproved: (Bool) -> Void
     var onRejected: () -> Void
 

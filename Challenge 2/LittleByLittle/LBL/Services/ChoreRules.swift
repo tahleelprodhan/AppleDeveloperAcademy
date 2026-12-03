@@ -1,16 +1,13 @@
 import Foundation
 import SwiftData
 
-/// All the "what happens when" logic for chores lives here, in one place, instead of
-/// scattered across views — so when the rules change (and they will, this is a student
-/// project), there's exactly one function to edit per rule.
+/// All the rules for what happens to chores live here instead of inside the screens,
+/// so changing a rule means editing one function.
 enum ChoreRules {
 
-    /// Approves a chore: logs a ChoreCompletion (the permanent record History and
-    /// savedAmount are built from), clears the submitted photo, and marks the goal
-    /// completed if this approval was the one that reached the price.
-    /// Returns true if this approval just reached the goal, so the caller can show
-    /// the celebration screen.
+    /// Approves a chore: saves a permanent record of it (used for History and the saved
+    /// total), deletes the photo, and marks the goal as reached if this approval got there.
+    /// Returns true when this approval reached the goal, so the caller can celebrate.
     @discardableResult
     static func approve(_ chore: Chore, in context: ModelContext, now: Date = .now) -> Bool {
         guard let goal = chore.goal, chore.status != .approved else { return false }
@@ -34,8 +31,8 @@ enum ChoreRules {
         return false
     }
 
-    /// A goal is "just reached" only on the approval that pushes it from below price to
-    /// at-or-above price, and only once — this is what the celebration screen keys off.
+    /// True only for the one approval that takes the goal from below the price to the
+    /// price or above. The celebration relies on this to show exactly once.
     static func didReachGoal(_ goal: Goal, savedBefore: Decimal) -> Bool {
         goal.completedAt == nil && savedBefore < goal.price && goal.savedAmount >= goal.price
     }
@@ -49,11 +46,10 @@ enum ChoreRules {
         chore.submittedAt = nil
     }
 
-    /// Assumption (see README): a chore can be completed more than once. Once approved it
-    /// shows a green check for the rest of that calendar day, then becomes available again
-    /// — so this function is called whenever the Goals/Chores screens appear, to roll any
-    /// stale approvals back to .todo. Centralizing the "how long does a check mark last"
-    /// rule here means changing it later is a one-line edit.
+    /// Chores can be done more than once. After approval a chore shows a green check for
+    /// the rest of that day, then becomes available again. The goals and chores screens
+    /// call this when they appear, to reset earlier days' checks. To change how long a
+    /// check lasts, change this one function.
     static func resetStaleApprovals(for goal: Goal, calendar: Calendar = .current, now: Date = .now) {
         for chore in goal.chores where chore.status == .approved {
             let lastApproval = goal.completions

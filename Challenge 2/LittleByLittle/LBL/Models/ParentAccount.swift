@@ -1,15 +1,15 @@
 import Foundation
 import SwiftData
 
-/// The one and only account in the app. There are no child accounts or profiles —
-/// kids use the app without ever being identified, per the privacy requirements.
-/// The PIN is intentionally NOT stored here: it lives only in the Keychain, see PINStore.
+/// The parent's account, the only account in the app. Kids never get a profile, so
+/// they're never identified. The PIN isn't stored here; it lives in the Keychain
+/// (see PINStore).
 @Model
 final class ParentAccount {
     var name: String
     var email: String
 
-    // externalStorage keeps large blobs out of the main database file.
+    // Kept outside the main database file, since photos are big.
     @Attribute(.externalStorage) var photo: Data?
 
     init(name: String, email: String, photo: Data? = nil) {

@@ -1,11 +1,12 @@
 import SwiftUI
+import SwiftData
 
-/// Screen 09: a parent hands the phone back and enters their PIN right there to approve
-/// the chore immediately — no photo involved.
+/// A parent is nearby: they type their PIN on the kid's phone to approve the chore
+/// straight away, no photo needed.
 struct InPersonPINSheet: View {
     let chore: Chore
-    /// Passes whether this approval just reached the goal, so the caller can show the
-    /// celebration screen.
+    /// Tells the caller whether this approval reached the goal, so it can show the
+    /// celebration.
     var onApproved: (Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -15,7 +16,7 @@ struct InPersonPINSheet: View {
         VStack(spacing: 24) {
             Image(systemName: "lock.fill")
                 .font(.title2)
-                .foregroundStyle(DesignSystem.Colors.navyText)
+                .foregroundStyle(DesignSystem.Colors.onAccent)
                 .frame(width: 56, height: 56)
                 .background(Circle().fill(DesignSystem.Colors.accentYellow))
 
@@ -35,8 +36,6 @@ struct InPersonPINSheet: View {
                 .foregroundStyle(DesignSystem.Colors.navyText)
 
             PINEntryView(verify: PINStore.verify, onSuccess: approve)
-
-            PrimaryButton(title: "Done", isEnabled: false) {}
 
             Button("Cancel") { dismiss() }
                 .font(.subheadline.bold())
