@@ -5,9 +5,11 @@ import SwiftUI
 struct GoalArtwork: View {
     var item: GoalItem?
     var photo: Data?
+    /// Identifies `photo` so it's decoded once instead of on every redraw.
+    var photoKey: String?
 
     var body: some View {
-        if let photo, let image = UIImage(data: photo) {
+        if let photo, let image = PhotoCache.image(for: photo, key: photoKey) {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
@@ -27,7 +29,27 @@ struct GoalArtwork: View {
 
 extension GoalArtwork {
     init(goal: Goal) {
-        self.init(item: goal.item, photo: goal.item == nil ? goal.photo : nil)
+        self.init(item: goal.item, photo: goal.item == nil ? goal.photo : nil, photoKey: goal.id.uuidString)
+    }
+}
+
+/// Decoded goal photos, so the home shelf and chores header don't re-decode a JPEG
+/// every time SwiftUI redraws them. Photos without a key are decoded directly.
+@MainActor
+enum PhotoCache {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 30
+        return cache
+    }()
+
+    static func image(for data: Data, key: String?) -> UIImage? {
+        guard let key else { return UIImage(data: data) }
+        let cacheKey = "\(key)-\(data.count)" as NSString
+        if let cached = cache.object(forKey: cacheKey) { return cached }
+        guard let image = UIImage(data: data) else { return nil }
+        cache.setObject(image, forKey: cacheKey)
+        return image
     }
 }
 

@@ -20,10 +20,15 @@ struct GoalStageView: View {
     /// Only meaningful for `.box`: opens or closes the flaps.
     var isOpen: Bool = false
     var accessibilityLabel: String = ""
+    /// Set false while something covers the stage (e.g. a sheet). RealityKit redraws every
+    /// frame while its view exists, so a hidden stage swaps to a still thumbnail instead of
+    /// burning battery. Being pushed under another screen is detected automatically.
+    var isActive: Bool = true
     var onTap: (() -> Void)?
 
     @State private var scene = StageScene()
     @State private var dragStartYaw: Float?
+    @State private var isOnScreen = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -37,12 +42,18 @@ struct GoalStageView: View {
                     .position(x: geometry.size.width / 2, y: geometry.size.height * 0.77)
             }
 
-            RealityView { content in
-                content.camera = .virtual
-                content.add(scene.root)
-                if !reduceMotion { scene.startIdleMotion() }
+            if isActive && isOnScreen {
+                RealityView { content in
+                    content.camera = .virtual
+                    content.add(scene.root)
+                    if !reduceMotion { scene.startIdleMotion() }
+                }
+            } else {
+                stillImage
             }
         }
+        .onAppear { isOnScreen = true }
+        .onDisappear { isOnScreen = false }
         .task(id: subject) {
             await scene.show(subject, animated: scene.hasContent && !reduceMotion)
             scene.setBoxOpen(isOpen, animated: false)
@@ -64,6 +75,17 @@ struct GoalStageView: View {
         .accessibilityElement()
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(onTap == nil ? .isImage : .isButton)
+    }
+
+    /// What a covered stage shows: the same object as a pre-rendered thumbnail.
+    @ViewBuilder
+    private var stillImage: some View {
+        switch subject {
+        case .item(let item):
+            GoalArtwork(item: item).padding(32)
+        case .box:
+            GoalArtwork(item: nil).padding(70)
+        }
     }
 }
 
@@ -110,7 +132,11 @@ final class StageScene {
         turntable.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0])
     }
 
+    private var idleMotion: AnimationPlaybackController?
+
     func startIdleMotion() {
+        // Called each time a RealityView is (re)created; never stack two sways.
+        idleMotion?.stop()
         let swing: Float = 0.2
         let animation = FromToByAnimation<Transform>(
             from: Transform(rotation: simd_quatf(angle: -swing, axis: [0, 1, 0])),
@@ -121,7 +147,7 @@ final class StageScene {
             repeatMode: .autoReverse
         )
         if let resource = try? AnimationResource.generate(with: animation) {
-            sway.playAnimation(resource)
+            idleMotion = sway.playAnimation(resource)
         }
     }
 

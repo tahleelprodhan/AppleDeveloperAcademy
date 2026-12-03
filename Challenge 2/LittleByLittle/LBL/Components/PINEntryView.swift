@@ -17,20 +17,9 @@ struct PINEntryView: View {
     @State private var shakeTrigger: CGFloat = 0
     @State private var wrongAttempts = 0
     @State private var lockedUntil: Date?
-    @State private var now: Date = .now
     @FocusState private var isFocused: Bool
 
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
-    private var isLocked: Bool {
-        guard let lockedUntil else { return false }
-        return lockedUntil > now
-    }
-
-    private var secondsRemaining: Int {
-        guard let lockedUntil else { return 0 }
-        return max(0, Int(lockedUntil.timeIntervalSince(now).rounded(.up)))
-    }
+    private var isLocked: Bool { lockedUntil != nil }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -45,15 +34,25 @@ struct PINEntryView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Parent PIN, \(digits.filter { !$0.isEmpty }.count) of 4 digits entered")
 
-            if isLocked {
-                Text("Too many tries. Try again in \(secondsRemaining)s.")
-                    .font(.footnote)
-                    .foregroundStyle(DesignSystem.Colors.dangerRed)
-                    .transition(.opacity)
+            if let lockedUntil {
+                // Only ticks while locked out, instead of a timer running on every PIN screen.
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let seconds = max(0, Int(lockedUntil.timeIntervalSince(context.date).rounded(.up)))
+                    Text("Too many tries. Try again in \(seconds)s.")
+                        .font(.footnote)
+                        .foregroundStyle(DesignSystem.Colors.dangerRed)
+                }
+                .transition(.opacity)
             }
         }
         .onAppear { isFocused = true }
-        .onReceive(timer) { now = $0 }
+        .task(id: lockedUntil) {
+            guard let lockedUntil else { return }
+            try? await Task.sleep(for: .seconds(max(0, lockedUntil.timeIntervalSinceNow)))
+            guard !Task.isCancelled else { return }
+            self.lockedUntil = nil
+            isFocused = true
+        }
         .onChange(of: resetKey) {
             digits = ["", "", "", ""]
             isFocused = true

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ADECCB8F6352BF4B6BD47C24 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 704482490F6F983DDDED1D5A /* PrivacyInfo.xcprivacy */; };
 		01D86DA71E699F2234AB0992 /* GoalProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219C3CC4860488D3CAB94A94 /* GoalProgressBar.swift */; };
 		076E8097E4A562B81F2B6865 /* ChooseMethodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */; };
 		0A600AC6A42058F57B2AF6D4 /* CardboardBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0FAFB8338C55AA247248BB6 /* CardboardBox.swift */; };
@@ -38,7 +39,6 @@
 		8C3D84819D59C4CCA580ABF7 /* ParentReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9351F6CA5670001FF4B17296 /* ParentReviewView.swift */; };
 		A2C8E2C94FBC7815C33F263B /* ChangePINView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE371298AD10ABECE1E6C33 /* ChangePINView.swift */; };
 		A9F3B1B4DC247BBA224A0B4F /* CurrencyFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BC0A2CC2ED79DA115F9F7F /* CurrencyFormatting.swift */; };
-		AAF4CF7377D9CBF1C39834C5 /* AccountSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C812A54897C36DCD8C59618 /* AccountSetupView.swift */; };
 		AEA3C7299E52B59DB8B70EDA /* PhotoApprovalFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65DB6864DEE83A3F3D1F8D28 /* PhotoApprovalFlow.swift */; };
 		B3E6BF2C290B70C633F117C9 /* LBLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0201398BA2C4162C994EE2D0 /* LBLTests.swift */; };
 		B88D93E2C4B155B98F5F6556 /* NewGoalFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 675917786C11ECCB22E0BB0B /* NewGoalFlow.swift */; };
@@ -67,10 +67,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		704482490F6F983DDDED1D5A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0201398BA2C4162C994EE2D0 /* LBLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LBLTests.swift; sourceTree = "<group>"; };
 		03FD779E37D06B4257CA2B1B /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseMethodSheet.swift; sourceTree = "<group>"; };
-		0C812A54897C36DCD8C59618 /* AccountSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSetupView.swift; sourceTree = "<group>"; };
 		0FA86D43A29655AD1E00E577 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		12DD94FD3B540823EBD31A64 /* ConfettiView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfettiView.swift; sourceTree = "<group>"; };
 		1929C3ED06EDD9F43D8DD1B6 /* ImageCompression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCompression.swift; sourceTree = "<group>"; };
@@ -147,6 +147,7 @@
 		25DD2BA6FAF6F4B1E30159E4 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				704482490F6F983DDDED1D5A /* PrivacyInfo.xcprivacy */,
 				E20E4358003258D39EFEF2DC /* Goals3D */,
 				9DAD39C6B5C22B2DB90743D6 /* Assets.xcassets */,
 			);
@@ -201,7 +202,6 @@
 		4AE9D76100B0FE1A7E896A08 /* Onboarding */ = {
 			isa = PBXGroup;
 			children = (
-				0C812A54897C36DCD8C59618 /* AccountSetupView.swift */,
 				B0026BB54FB26C795D18396E /* OnboardingFlow.swift */,
 				73EA3EC44E8A46F4013E434C /* SetPINView.swift */,
 				2FBC48E885B3090EBA27C28B /* WelcomeView.swift */,
@@ -385,6 +385,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ADECCB8F6352BF4B6BD47C24 /* PrivacyInfo.xcprivacy in Resources */,
 				F05D9FF54BDAE182B58BA21D /* Goals3D in Resources */,
 				746C405099EB6077AFA2109E /* Assets.xcassets in Resources */,
 			);
@@ -404,7 +405,6 @@
 				0A600AC6A42058F57B2AF6D4 /* CardboardBox.swift in Sources */,
 				D4D67D20542B4E8A9670E306 /* GoalItem.swift in Sources */,
 				2E4F610FB38D1BB44AABF2C7 /* AccountSettingsView.swift in Sources */,
-				AAF4CF7377D9CBF1C39834C5 /* AccountSetupView.swift in Sources */,
 				634A03AE658E9F78B5E1C50A /* Buttons.swift in Sources */,
 				D4BAB9FE74D6CE99494E97FB /* CameraCaptureView.swift in Sources */,
 				39CED247342282E84DE55E11 /* CardStyle.swift in Sources */,

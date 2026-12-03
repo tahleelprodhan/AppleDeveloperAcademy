@@ -29,26 +29,27 @@ struct AccountSettingsView: View {
     var body: some View {
         Form {
             Section {
+                let currentPhoto = photoData
                 HStack {
                     Spacer()
                     PhotosPicker(selection: $photoPickerItem, matching: .images) {
-                        VStack(spacing: 8) {
-                            avatar
-                            Text("Change photo").font(.caption.bold())
-                        }
+                        ParentAvatarLabel(photoData: currentPhoto)
                     }
                     Spacer()
                 }
                 .onChange(of: photoPickerItem) { _, newItem in
                     Task {
-                        if let data = try? await newItem?.loadTransferable(type: Data.self) {
-                            photoData = data
+                        if let data = try? await newItem?.loadTransferable(type: Data.self),
+                           let image = UIImage(data: data) {
+                            photoData = ImageCompression.jpegData(from: image, maxDimension: 400)
                         }
                     }
                 }
 
-                TextField("Name", text: $name)
-                TextField("Email", text: $email)
+                TextField("Name (optional)", text: $name)
+                    .textContentType(.name)
+                TextField("Email (optional)", text: $email)
+                    .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
             }
@@ -108,20 +109,6 @@ struct AccountSettingsView: View {
         }
     }
 
-    private var avatar: some View {
-        Group {
-            if let photoData, let uiImage = UIImage(data: photoData) {
-                Image(uiImage: uiImage).resizable().scaledToFill()
-            } else {
-                Image(systemName: "person.crop.circle.fill")
-                    .resizable()
-                    .foregroundStyle(DesignSystem.Colors.primaryBlue.opacity(0.4))
-            }
-        }
-        .frame(width: 80, height: 80)
-        .clipShape(Circle())
-    }
-
     private func saveProfile() {
         parent.name = name
         parent.email = email
@@ -133,6 +120,28 @@ struct AccountSettingsView: View {
         try? modelContext.delete(model: ParentAccount.self)
         PINStore.deleteAll()
         dismiss()
+    }
+}
+
+/// The parent's photo (or a placeholder) with "Change photo" under it.
+private struct ParentAvatarLabel: View {
+    let photoData: Data?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Group {
+                if let photoData, let uiImage = UIImage(data: photoData) {
+                    Image(uiImage: uiImage).resizable().scaledToFill()
+                } else {
+                    Image(systemName: "person.crop.circle.fill")
+                        .resizable()
+                        .foregroundStyle(DesignSystem.Colors.primaryBlue.opacity(0.4))
+                }
+            }
+            .frame(width: 80, height: 80)
+            .clipShape(Circle())
+            Text(photoData == nil ? "Add photo" : "Change photo").font(.caption.bold())
+        }
     }
 }
 

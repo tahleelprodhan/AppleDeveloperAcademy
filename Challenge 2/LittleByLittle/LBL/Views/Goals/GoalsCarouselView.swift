@@ -63,7 +63,7 @@ struct GoalsCarouselView: View {
 
     @ViewBuilder
     private func showcase(for goal: Goal) -> some View {
-        if goal.item == nil, let photo = goal.photo, let image = UIImage(data: photo) {
+        if goal.item == nil, let photo = goal.photo, let image = PhotoCache.image(for: photo, key: goal.id.uuidString) {
             Button { openGoal = goal } label: {
                 Image(uiImage: image)
                     .resizable()
@@ -79,6 +79,7 @@ struct GoalsCarouselView: View {
             GoalStageView(
                 subject: StageSubject(goal.item),
                 accessibilityLabel: "\(goal.name). Opens chores.",
+                isActive: !(showingHistory || showingSettings || showingAddGoal),
                 onTap: { openGoal = goal }
             )
             .frame(minHeight: 220)

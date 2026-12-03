@@ -31,6 +31,9 @@ targets:
       path: LBL/Info.plist
       properties:
         UILaunchScreen: {}
+        # Only hashing (CryptoKit SHA-256 for the PIN), no encryption: skips the
+        # export-compliance question on every TestFlight upload.
+        ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         NSCameraUsageDescription: "Little By Little uses the camera so your child can show a parent that a chore is finished. Photos are kept on this device and deleted once a chore is approved or rejected."

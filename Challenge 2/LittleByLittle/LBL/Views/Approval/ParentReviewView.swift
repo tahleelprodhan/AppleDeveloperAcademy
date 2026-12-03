@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Screen 13: a parent reviews a submitted photo and either approves it (requires the
 /// PIN) or rejects it (also requires the PIN first, then an optional note via

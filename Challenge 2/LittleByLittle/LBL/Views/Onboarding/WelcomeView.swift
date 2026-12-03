@@ -33,6 +33,7 @@ struct WelcomeView: View {
                 subject: .box,
                 isOpen: boxIsOpen,
                 accessibilityLabel: "Cardboard box. Opens to choose a goal.",
+                isActive: !(showingCreateGoal || showingSettings || showingHistory),
                 onTap: openBox
             )
             .frame(height: 340)

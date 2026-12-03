@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Coordinates screens 10 and 11: capture a photo, then review it before uploading.
 /// Uploading doesn't approve the chore — it just moves it to "waiting for parent"; a

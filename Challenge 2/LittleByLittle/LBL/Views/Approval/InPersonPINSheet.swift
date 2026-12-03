@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Screen 09: a parent hands the phone back and enters their PIN right there to approve
 /// the chore immediately — no photo involved.
