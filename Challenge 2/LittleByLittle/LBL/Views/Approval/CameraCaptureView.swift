@@ -3,12 +3,9 @@ import UIKit
 import AVFoundation
 import PhotosUI
 
-/// Screen 10: a full-screen camera for photographing the finished chore.
-///
-/// Built on AVFoundation with a plain SwiftUI overlay. (An earlier version embedded
-/// UIImagePickerController with a SwiftUI overlay whose hosting controller wasn't kept
-/// alive, so on a real phone the shutter and Cancel stopped responding and the screen
-/// froze.) Devices without a camera, like the Simulator, pick from the photo library.
+/// A full-screen camera for photographing the finished chore, built on AVFoundation with
+/// SwiftUI buttons on top. Phones without a camera (and the Simulator) pick a photo from
+/// the library instead.
 struct CameraCaptureView: View {
     let chore: Chore
     var onCapture: (UIImage) -> Void
@@ -51,16 +48,14 @@ private struct LiveCameraView: View {
                 CameraPreview(session: camera.session.captureSession)
                     .ignoresSafeArea()
             case .denied:
+                // No "Open Settings" button: kids see this screen, and apps in the Kids
+                // category can't send them out of the app without a parental gate.
                 CameraMessage(
                     icon: "camera.fill",
-                    title: "Turn on camera access",
-                    message: "Allow Little By Little to use the camera in Settings, or choose a photo you already took.",
-                    primaryTitle: "Open Settings",
-                    primaryAction: {
-                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                    },
-                    secondaryTitle: "Choose a photo",
-                    secondaryAction: onUseLibrary
+                    title: "Camera is turned off",
+                    message: "Ask a parent to turn on the camera for Little By Little in the Settings app. You can also send a photo you already took.",
+                    primaryTitle: "Choose a photo",
+                    primaryAction: onUseLibrary
                 )
             case .failed:
                 CameraMessage(
@@ -100,7 +95,7 @@ private struct LiveCameraView: View {
     }
 }
 
-/// UI state for the camera; all AVFoundation work happens in CameraSession.
+/// What the camera screen shows. The actual camera work happens in CameraSession.
 @MainActor
 @Observable
 private final class CameraModel {
@@ -141,9 +136,8 @@ private final class CameraModel {
     }
 }
 
-/// Owns the AVCaptureSession. Everything touching the session runs on one serial queue,
-/// as AVFoundation requires; the only thing shared with the main thread is the session
-/// object handed to the preview layer.
+/// Runs the camera. All camera work happens on one background queue, as AVFoundation
+/// requires; only the session itself is shared with the preview on the main thread.
 final class CameraSession: NSObject, AVCapturePhotoCaptureDelegate, @unchecked Sendable {
     let captureSession = AVCaptureSession()
     private let photoOutput = AVCapturePhotoOutput()
@@ -155,7 +149,7 @@ final class CameraSession: NSObject, AVCapturePhotoCaptureDelegate, @unchecked S
         AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) != nil
     }
 
-    /// Configures (once) and starts the session. Returns false if there's no usable camera.
+    /// Sets up the camera (the first time) and starts it. Returns false if there's no usable camera.
     func start() async -> Bool {
         await withCheckedContinuation { continuation in
             queue.async {
@@ -230,8 +224,8 @@ private struct CameraPreview: UIViewRepresentable {
 
 // MARK: - Overlay
 
-/// The chrome drawn on top of the live camera feed: Cancel, the "take a photo of..."
-/// pill, yellow corner brackets, the reminder text, and the shutter button.
+/// The buttons and hints on top of the camera: Cancel, the "take a photo of…" label,
+/// yellow corner brackets, a reminder and the shutter button.
 private struct CameraOverlayView: View {
     let choreTitle: String
     var showsCameraChrome: Bool
@@ -392,7 +386,8 @@ private struct PhotoLibraryFallback: UIViewControllerRepresentable {
                 return
             }
             provider.loadObject(ofClass: UIImage.self) { object, _ in
-                // Cast before hopping to main: UIImage is Sendable, the raw loaded object isn't.
+                // Convert to UIImage before switching threads: UIImage is safe to pass between
+                // threads, the raw loaded object isn't.
                 let image = object as? UIImage
                 DispatchQueue.main.async {
                     if let image {

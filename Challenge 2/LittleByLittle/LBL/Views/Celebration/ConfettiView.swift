@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A simple SwiftUI confetti animation — no packages. Skipped entirely under Reduce
-/// Motion by the caller (CelebrationView).
+/// A simple confetti animation, no packages needed. CelebrationView skips it when
+/// Reduce Motion is on.
 struct ConfettiView: View {
     private let pieceCount = 50
     private let colors: [Color] = [

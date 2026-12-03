@@ -8,8 +8,8 @@ struct LBLApp: App {
         if let demo = DemoMode.current { return DemoMode.container(for: demo) }
         #endif
         let schema = Schema([ParentAccount.self, Goal.self, Chore.self, ChoreCompletion.self])
-        // Not in-memory: this is the app's real on-device store. Everything stays local —
-        // there is no sync, no backend, and no network access anywhere in this target.
+        // Saved on the phone (not just in memory). Nothing ever leaves the device:
+        // no sync, no server, no network calls.
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         return try! ModelContainer(for: schema, configurations: [configuration])
     }()
@@ -23,9 +23,9 @@ struct LBLApp: App {
 }
 
 #if DEBUG
-/// Debug-only shortcut for trying the UI without onboarding. In Xcode: Product > Scheme >
-/// Edit Scheme > Run > Arguments, add `-LBLDemo goals` (sample goals) or `-LBLDemo empty`
-/// (the cardboard-box home). Uses throwaway in-memory data; your real data is untouched.
+/// Debug-only shortcut to try the app without onboarding. In Xcode, go to Product > Scheme >
+/// Edit Scheme > Run > Arguments and add `-LBLDemo goals` (sample goals) or `-LBLDemo empty`
+/// (the cardboard-box home). It uses throwaway data, so your real data is untouched.
 enum DemoMode: String {
     case goals, empty
 

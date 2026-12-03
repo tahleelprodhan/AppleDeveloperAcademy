@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Screen 14: sends a chore back with an optional note for the child, reached from
-/// ParentReviewView's "Reject" button (which already required the PIN).
+/// Sends a chore back with an optional note for the kid. Opened from the "Reject" button
+/// in ParentReviewView, after the parent has already entered their PIN.
 struct RejectSheet: View {
     let chore: Chore
     var onRejected: () -> Void

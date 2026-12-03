@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// A flat picture of a goal for small places (chips, tiles, the chores header, the
-/// celebration): the parent's own photo, the catalog thumbnail, or a cardboard box.
+/// A flat picture of a goal for small spots (the goal row, tiles, the chores banner, the
+/// celebration): the parent's photo, the item's picture, or a cardboard box.
 struct GoalArtwork: View {
     var item: GoalItem?
     var photo: Data?
-    /// Identifies `photo` so it's decoded once instead of on every redraw.
+    /// A name for `photo`, so it's decoded once instead of on every redraw.
     var photoKey: String?
 
     var body: some View {
@@ -33,8 +33,8 @@ extension GoalArtwork {
     }
 }
 
-/// Decoded goal photos, so the home shelf and chores header don't re-decode a JPEG
-/// every time SwiftUI redraws them. Photos without a key are decoded directly.
+/// Keeps decoded goal photos in memory so the home screen and chores banner don't
+/// decode the same JPEG on every redraw. Photos without a key are decoded each time.
 @MainActor
 enum PhotoCache {
     private static let cache: NSCache<NSString, UIImage> = {

@@ -1,16 +1,15 @@
 import SwiftUI
 
-/// One reusable 4-digit PIN pad used everywhere the app asks for the parent PIN: Set PIN,
-/// create-goal PIN, in-person approval, and parent review. Auto-submits on the 4th digit,
-/// shakes and clears on a wrong PIN, and locks out for 30 seconds after 5 wrong tries so
-/// a child can't just keep guessing. The PIN itself is never shown or logged — only dots.
+/// The 4-digit PIN boxes used everywhere the app asks for the parent PIN. It submits on
+/// the 4th digit, shakes and clears on a wrong PIN, and locks for 30 seconds after 5 wrong
+/// tries so a kid can't keep guessing. Digits show as dots, never as numbers.
 struct PINEntryView: View {
-    /// Returns true if `pin` is correct. The view owns all the shake/clear/lockout UI;
-    /// callers only supply how to check a PIN.
+    /// Returns true if the PIN is right. This view handles the shaking, clearing and
+    /// lockout; callers only say how to check the PIN.
     let verify: (String) -> Bool
     var onSuccess: () -> Void = {}
-    /// Change this to clear the boxes for the next entry (e.g. "enter" → "confirm").
-    /// Prefer it over `.id(...)`, which rebuilds the field and makes the keyboard bounce.
+    /// Change this number to clear the boxes for the next step (e.g. enter → confirm).
+    /// Better than `.id(...)`, which rebuilds the field and makes the keyboard jump.
     var resetKey: Int = 0
 
     @State private var digits: [String] = ["", "", "", ""]
@@ -35,7 +34,7 @@ struct PINEntryView: View {
             .accessibilityLabel("Parent PIN, \(digits.filter { !$0.isEmpty }.count) of 4 digits entered")
 
             if let lockedUntil {
-                // Only ticks while locked out, instead of a timer running on every PIN screen.
+                // Counts down only during a lockout, so no timer runs the rest of the time.
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let seconds = max(0, Int(lockedUntil.timeIntervalSince(context.date).rounded(.up)))
                     Text("Too many tries. Try again in \(seconds)s.")
@@ -107,8 +106,8 @@ struct PINEntryView: View {
     }
 }
 
-/// A short side-to-side wiggle for a wrong PIN. Small enough that we don't gate it behind
-/// Reduce Motion the way the full-screen confetti is gated.
+/// A quick side-to-side wiggle for a wrong PIN. It's small, so unlike the confetti it
+/// still plays when Reduce Motion is on.
 private struct ShakeEffect: GeometryEffect {
     var animatableData: CGFloat
 

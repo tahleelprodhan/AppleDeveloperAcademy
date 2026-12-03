@@ -1,8 +1,9 @@
 import RealityKit
 import UIKit
 
-/// The "no goal yet" cardboard box, built from a handful of thin slabs instead of a model
-/// file, so it costs nothing to ship and its four flaps can open on their own hinges.
+/// The cardboard box shown before a goal is chosen. It's built in code from a few thin
+/// boards instead of a model file, so it adds nothing to the app's size and each flap
+/// can open on its own hinge.
 @MainActor
 final class CardboardBox {
     let entity = Entity()
@@ -10,14 +11,14 @@ final class CardboardBox {
     private struct Flap {
         let hinge: Entity
         let openRotation: simd_quatf
-        /// Long flaps sit on top of the side flaps, so they open first and close last.
+        /// The long flaps lie on top of the side flaps, so they open first and close last.
         let isTopLayer: Bool
     }
 
     private var flaps: [Flap] = []
     private(set) var isOpen = false
 
-    // Sizes in meters; the stage scales whatever it shows to fit.
+    // Sizes in meters. The stage resizes whatever it shows, so only the proportions matter.
     private let width: Float = 0.8
     private let depth: Float = 0.6
     private let height: Float = 0.5
@@ -31,7 +32,7 @@ final class CardboardBox {
 
         let w = width, d = depth, h = height, t = thickness
 
-        // Floor, a darker inner floor so the open box reads as hollow, and four walls.
+        // The floor, a darker inside floor (so the open box looks hollow), and four walls.
         add(slab([w, t, d], outside), at: [0, t / 2, 0])
         add(slab([w - 2 * t, 0.002, d - 2 * t], inside), at: [0, t + 0.001, 0])
         add(slab([w, h, t], outside), at: [0, h / 2, d / 2 - t / 2])
@@ -39,7 +40,7 @@ final class CardboardBox {
         add(slab([t, h, d - 2 * t], outside), at: [w / 2 - t / 2, h / 2, 0])
         add(slab([t, h, d - 2 * t], outside), at: [-(w / 2 - t / 2), h / 2, 0])
 
-        // Side flaps (underneath), hinged on the left and right walls.
+        // Side flaps, underneath, hinged on the left and right walls.
         let sideLength = w * 0.36
         for side: Float in [-1, 1] {
             let hinge = Entity()
@@ -51,8 +52,8 @@ final class CardboardBox {
             flaps.append(Flap(hinge: hinge, openRotation: simd_quatf(angle: side * -2.75, axis: [0, 0, 1]), isTopLayer: false))
         }
 
-        // Long flaps (on top), hinged on the front and back walls, meeting in the middle.
-        // Each carries half of the packing tape, so the tape "splits" when the box opens.
+        // Long flaps, on top, hinged on the front and back walls and meeting in the middle.
+        // Each one carries half of the tape, so the tape splits when the box opens.
         let longLength = d / 2 - t / 2
         for side: Float in [-1, 1] {
             let hinge = Entity()
@@ -87,7 +88,7 @@ final class CardboardBox {
         guard open != isOpen else { return }
         isOpen = open
 
-        // Opening: top flaps first, then the side flaps. Closing: the reverse.
+        // Opening: top flaps first, then the side flaps. Closing: the other way round.
         let first = flaps.filter { $0.isTopLayer == open }
         let second = flaps.filter { $0.isTopLayer != open }
 

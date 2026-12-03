@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Screen 11: a last check before uploading the photo for parent review.
+/// One last look at the photo before sending it to a parent.
 struct PhotoReviewView: View {
     let chore: Chore
     let image: UIImage

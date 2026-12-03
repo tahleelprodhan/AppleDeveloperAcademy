@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
-/// Reached from the profile icon on Welcome/Goals. Lets a parent edit their own profile,
-/// change the PIN, or wipe every bit of data this app has stored on the device.
+/// Opened from the profile icon on the home screens. A parent can edit their profile,
+/// change the PIN, or delete everything the app has saved on this phone.
 struct AccountSettingsView: View {
     let parent: ParentAccount
 
@@ -123,7 +123,7 @@ struct AccountSettingsView: View {
     }
 }
 
-/// The parent's photo (or a placeholder) with "Change photo" under it.
+/// The parent's photo (or a placeholder) with "Add photo" or "Change photo" under it.
 private struct ParentAvatarLabel: View {
     let photoData: Data?
 
@@ -145,7 +145,7 @@ private struct ParentAvatarLabel: View {
     }
 }
 
-/// Credits for the 3D goal models, required by their CC BY licenses.
+/// Credits for the 3D goal models. Most are CC BY, so we must credit the authors.
 private struct ModelCreditsView: View {
     var body: some View {
         List {
@@ -156,8 +156,13 @@ private struct ModelCreditsView: View {
                         Text("by \(item.author ?? "Unknown") · \(item.license ?? "")")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        if let source = item.source, let url = URL(string: source) {
-                            Link(source, destination: url).font(.caption)
+                        if let source = item.source {
+                            // Plain text, not a link: apps in the Kids category can't send people
+                            // to the web without a parental gate.
+                            Text(source)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
                         }
                     }
                     .padding(.vertical, 2)
@@ -171,7 +176,7 @@ private struct ModelCreditsView: View {
     }
 }
 
-/// A lightweight PIN gate shown before the destructive "delete everything" alert.
+/// Asks for the PIN before the "delete everything" warning, so a kid can't wipe the app.
 private struct DeleteDataPINSheet: View {
     var onVerified: () -> Void
 

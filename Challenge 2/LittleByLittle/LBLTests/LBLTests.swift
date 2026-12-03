@@ -3,9 +3,9 @@ import SwiftData
 import Testing
 @testable import Little_By_Little
 
-/// Logic tests for the rules the screens depend on: how much is saved, when a goal is
-/// reached, what approve/reject do to a chore, and the PIN hash. Each test gets a fresh
-/// in-memory store, so nothing here touches the app's real data or Keychain.
+/// Tests for the rules the screens rely on: how much is saved, when a goal is reached,
+/// what approve and reject do, how goals are created, and the PIN hash. Each test gets
+/// its own throwaway database, so the app's real data and Keychain are never touched.
 @MainActor
 struct LBLTests {
     let context: ModelContext
@@ -145,7 +145,7 @@ struct LBLTests {
         #expect(dishes.status == .approved)
     }
 
-    // MARK: Creating a goal (step 3 rules)
+    // MARK: Creating a goal (step 3)
 
     private func draft(price: String, chores: [(String, String)]) -> NewGoalDraft {
         let draft = NewGoalDraft()
@@ -178,7 +178,7 @@ struct LBLTests {
         #expect(draft(price: "", chores: [("Mow lawn", "25")]).daysAtFullPace == nil)
     }
 
-    // MARK: PIN hashing (pure function, no Keychain)
+    // MARK: PIN hashing (no Keychain needed)
 
     @Test func pinHashIsDeterministicAndSalted() {
         let salt = Data(repeating: 7, count: 16)

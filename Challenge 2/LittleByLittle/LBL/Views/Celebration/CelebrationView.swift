@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Screen 16: shown full-screen the moment an approval brings savedAmount at or above
-/// the goal's price (ChoreRules.didReachGoal). "Continue" just dismisses — the goal is
-/// already marked completed by the time this screen appears.
+/// Full-screen celebration shown the moment an approval reaches the goal's price.
+/// "Continue" just closes it; the goal is already marked as reached.
 struct CelebrationView: View {
     let goal: Goal
 

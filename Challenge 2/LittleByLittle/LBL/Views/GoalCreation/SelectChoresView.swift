@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Kept for compatibility with CreateGoalPINView preview.
+/// Only used by the preview of CreateGoalPINView, which the app no longer shows.
 struct GoalDraft {
     var name: String
     var price: Decimal
@@ -9,10 +9,9 @@ struct GoalDraft {
     var chores: [(title: String, value: Decimal)]
 }
 
-/// Step 3 of creating a goal: add the chores that earn money toward it, then create it.
-/// Chores can be repeated (each resets daily), so they don't need to add up to the price;
-/// the screen shows how long the goal takes if every chore is done each day.
-/// Name, price and item come from the earlier steps via the draft.
+/// Step 3 of creating a goal: add the chores that earn money for it, then create it.
+/// Chores reset every day and can be done again, so they don't need to add up to the
+/// price. The screen shows how many days the goal takes if every chore is done daily.
 struct SelectChoresView: View {
     @Bindable var draft: NewGoalDraft
     var onFinished: () -> Void
@@ -66,7 +65,7 @@ struct SelectChoresView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// The goal being built, with how much of its price the chores cover so far.
+    /// The goal being made: its picture, name and price.
     private var goalSummary: some View {
         HStack(spacing: 14) {
             GoalArtwork(item: draft.item, photo: draft.item == nil ? draft.photoData : nil)
@@ -88,7 +87,7 @@ struct SelectChoresView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// What the chores add up to and how long the goal takes at full pace.
+    /// What the chores earn in one go, and how long the goal takes at that pace.
     @ViewBuilder
     private var planBanner: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {

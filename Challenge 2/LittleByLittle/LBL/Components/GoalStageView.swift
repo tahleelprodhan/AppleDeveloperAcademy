@@ -12,17 +12,17 @@ enum StageSubject: Equatable {
     }
 }
 
-/// A small 3D stage: one RealityView with a fixed camera, two lights and a turntable.
-/// The object sways gently on its own and can be spun with a drag. Switching subjects
-/// swaps the model inside the same view, so a screen only ever pays for one 3D view.
+/// A small 3D stage: one 3D view with a fixed camera, two lights and a turntable. The
+/// object sways gently and can be spun with a drag. Switching goals swaps the model
+/// inside the same view instead of creating a new one.
 struct GoalStageView: View {
     var subject: StageSubject
-    /// Only meaningful for `.box`: opens or closes the flaps.
+    /// Opens or closes the flaps (only used for the box).
     var isOpen: Bool = false
     var accessibilityLabel: String = ""
-    /// Set false while something covers the stage (e.g. a sheet). RealityKit redraws every
-    /// frame while its view exists, so a hidden stage swaps to a still thumbnail instead of
-    /// burning battery. Being pushed under another screen is detected automatically.
+    /// Set to false while something covers the stage, like a sheet. A 3D view keeps
+    /// redrawing even when nothing moves, so a hidden stage shows a still picture instead
+    /// to save battery. Being covered by a pushed screen is detected automatically.
     var isActive: Bool = true
     var onTap: (() -> Void)?
 
@@ -33,7 +33,7 @@ struct GoalStageView: View {
 
     var body: some View {
         ZStack {
-            // Soft contact shadow, drawn in SwiftUI so the 3D scene needs no floor or shadow pass.
+            // Soft shadow under the object, drawn in SwiftUI so the 3D scene stays simple.
             GeometryReader { geometry in
                 Ellipse()
                     .fill(Color.black.opacity(0.14))
@@ -77,7 +77,7 @@ struct GoalStageView: View {
         .accessibilityAddTraits(onTap == nil ? .isImage : .isButton)
     }
 
-    /// What a covered stage shows: the same object as a pre-rendered thumbnail.
+    /// What a covered stage shows instead: a picture of the same object.
     @ViewBuilder
     private var stillImage: some View {
         switch subject {
@@ -89,8 +89,8 @@ struct GoalStageView: View {
     }
 }
 
-/// The RealityKit side of GoalStageView. Kept in a class so the entity tree is built once
-/// and survives SwiftUI redraws.
+/// The 3D part of GoalStageView. It's a class so the 3D objects are built once and
+/// survive SwiftUI redraws.
 @MainActor
 final class StageScene {
     let root = Entity()
@@ -100,13 +100,13 @@ final class StageScene {
     private var currentSubject: StageSubject?
     private var box: CardboardBox?
 
-    /// Loaded models, normalized once and cloned for reuse.
+    /// Models already loaded and sized, copied instead of loaded again.
     private static var modelCache: [String: Entity] = [:]
 
     var hasContent: Bool { current != nil }
 
-    /// The drag angle. Starts at a three-quarter view, which reads as 3D far better than
-    /// a straight-on front.
+    /// How far the object is turned. It starts at an angle, which looks much more 3D than
+    /// facing straight on.
     var yaw: Float = -0.55 {
         didSet { turntable.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0]) }
     }
@@ -135,7 +135,7 @@ final class StageScene {
     private var idleMotion: AnimationPlaybackController?
 
     func startIdleMotion() {
-        // Called each time a RealityView is (re)created; never stack two sways.
+        // This runs each time the 3D view is recreated, so stop the old sway first.
         idleMotion?.stop()
         let swing: Float = 0.2
         let animation = FromToByAnimation<Transform>(
@@ -180,7 +180,7 @@ final class StageScene {
             model = cardboardBox.entity
         case .item(let item):
             guard let loaded = await Self.model(for: item) else { return }
-            // A newer request may have arrived while this one was loading.
+            // Another goal may have been picked while this one was loading.
             guard currentSubject == subject else { return }
             model = loaded
         }
@@ -220,8 +220,8 @@ final class StageScene {
         return entity.clone(recursive: true)
     }
 
-    /// Scales a model so its largest side is `size`, centers it, and rests it on y = 0,
-    /// so every item sits in the same spot regardless of how its file was authored.
+    /// Resizes a model so its biggest side is `size`, centers it and stands it on the floor,
+    /// so every item sits in the same spot however its file was made.
     private static func fit(_ entity: Entity, size: Float) {
         entity.transform = .identity
         let bounds = entity.visualBounds(relativeTo: entity.parent)

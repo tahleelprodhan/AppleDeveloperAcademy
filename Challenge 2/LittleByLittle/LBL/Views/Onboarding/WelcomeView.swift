@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Home before the family has any goal: a closed cardboard box waiting to be opened.
-/// Tapping it pops the flaps open and starts creating the first goal. Once a goal exists,
-/// RootView shows GoalsCarouselView instead.
+/// The home screen before the family has a goal: a closed cardboard box. Tapping it
+/// opens the flaps and starts creating the first goal. After that, RootView shows the
+/// goals home instead.
 struct WelcomeView: View {
     let parent: ParentAccount
 
@@ -57,8 +57,8 @@ struct WelcomeView: View {
         }
     }
 
-    /// Open the flaps first, then slide the goal picker up once they've had a moment to
-    /// swing — the box "contains" the next step.
+    /// Opens the flaps first, then slides up the goal picker once they've swung open, as if
+    /// the next step came out of the box.
     private func openBox() {
         guard !boxIsOpen else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()

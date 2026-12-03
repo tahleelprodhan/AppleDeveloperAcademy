@@ -26,7 +26,7 @@ final class NewGoalDraft {
         !name.trimmingCharacters(in: .whitespaces).isEmpty && (price ?? 0) > 0
     }
 
-    /// True once there's something worth asking about before throwing it away.
+    /// True once there's something worth confirming before throwing it away.
     var hasProgress: Bool { !chores.isEmpty }
 
     /// Chores with a name and a value above zero.
@@ -52,8 +52,8 @@ final class NewGoalDraft {
         validChores.reduce(Decimal.zero) { $0 + $1.value }
     }
 
-    /// How many days the goal takes if every chore is done once a day, the fastest pace
-    /// the daily reset allows. Nil until there's a price and at least one priced chore.
+    /// How many days the goal takes if every chore is done once a day, the fastest
+    /// possible pace. Nil until there's a price and at least one chore with an amount.
     var daysAtFullPace: Int? {
         guard let price, price > 0, oneRoundTotal > 0 else { return nil }
         var days = price / oneRoundTotal
@@ -154,8 +154,8 @@ struct StepHeader: View {
 
 // MARK: - Step 1
 
-/// Step 1: a grid of things to save for, each with its 3D-rendered thumbnail, plus
-/// "Something else" for anything not in the catalog.
+/// Step 1: a grid of things to save for, each with its picture, plus "Something else"
+/// for anything not in the list.
 struct PickGoalItemView: View {
     let draft: NewGoalDraft
     var onNext: () -> Void

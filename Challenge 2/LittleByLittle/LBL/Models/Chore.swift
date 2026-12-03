@@ -1,9 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Where a chore stands right now. The mockups show a different icon for each case:
-/// empty circle (todo), yellow clock (waitingForParent), green check (approved),
-/// red X (sentBack).
+/// Where a chore is at. Each state has its own icon: empty circle (to do), yellow clock
+/// (waiting for a parent), green check (approved), red X (sent back).
 enum ChoreStatus: String, Codable {
     case todo
     case waitingForParent
@@ -16,7 +15,7 @@ final class Chore: Identifiable {
     var id: UUID
     var title: String
     var value: Decimal
-    /// Keeps the chore list in the order the parent arranged it when creating the goal.
+    /// Keeps chores in the order the parent added them.
     var sortOrder: Int
     var goal: Goal?
     var status: ChoreStatus
@@ -24,8 +23,8 @@ final class Chore: Identifiable {
     /// Set when a parent sends a chore back; shown as "Parent note: ..." under the row.
     var parentNote: String?
 
-    /// The photo a child submitted for "Send a photo" approval. Deleted as soon as the
-    /// chore is approved or rejected — we never keep a photo longer than we need it.
+    /// The photo a kid sent for approval. Deleted as soon as the chore is approved or
+    /// sent back; photos are never kept longer than needed.
     @Attribute(.externalStorage) var pendingPhoto: Data?
 
     /// When the child submitted a photo for review (shown as "Sent 4:12 PM").

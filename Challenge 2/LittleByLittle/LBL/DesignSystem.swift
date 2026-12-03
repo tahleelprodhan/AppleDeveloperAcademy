@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// Every color, font style, and shared UI constant in the app lives here, matching the
-/// mockups in LBL-HiFi-Sketch.pdf. Keeping it in one file means the whole look can be
-/// re-themed without hunting through every screen.
+/// All the app's colors, fonts and sizes in one place, so the look can be changed
+/// without hunting through every screen.
 enum DesignSystem {
     enum Colors {
-        /// Dark Mode variants are chosen by eye to keep roughly the same contrast feel
-        /// as the mockups, since the mockups themselves are Light Mode only.
+        /// Each color has a light and a dark version. The dark ones were picked by eye to
+        /// feel like the light design.
         static let primaryBlue = Color(light: "#0A6CF5", dark: "#3B8DFF")
         static let accentYellow = Color(light: "#F9C80E", dark: "#F9C80E")
         static let background = Color(light: "#EEF4FF", dark: "#0B0F1A")
@@ -50,9 +49,8 @@ extension Color {
         self.init(.sRGB, red: r, green: g, blue: b, opacity: 1)
     }
 
-    /// Picks a different hex depending on the active color scheme, so DesignSystem.Colors
-    /// can declare both variants in one place instead of scattering `colorScheme` checks
-    /// across every view.
+    /// A color with one hex for Light Mode and one for Dark Mode, so each color is
+    /// defined once instead of checking the color scheme in every view.
     init(light: String, dark: String) {
         self = Color(uiColor: UIColor { traits in
             UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light))

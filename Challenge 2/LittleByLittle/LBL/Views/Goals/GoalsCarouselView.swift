@@ -1,9 +1,9 @@
 import SwiftUI
 import SwiftData
 
-/// Home once the family has goals: the selected goal large in 3D, how far along it is,
-/// and one clear next step ("See chores"). The shelf at the bottom switches between goals,
-/// and its cardboard box starts a new one.
+/// The home screen once the family has goals: the selected goal in 3D, how far along it
+/// is, and one clear next step ("See chores"). The row at the bottom switches goals, and
+/// its cardboard box starts a new one.
 struct GoalsCarouselView: View {
     let parent: ParentAccount
 

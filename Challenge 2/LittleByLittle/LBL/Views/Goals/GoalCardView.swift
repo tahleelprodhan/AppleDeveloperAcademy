@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The goal banner at the top of the Chores screen: the goal's picture (catalog item,
-/// the parent's photo, or the cardboard box) on a blue card, with a small badge when a
-/// chore is waiting for a parent to review it.
+/// The goal banner at the top of the chores screen: the goal's picture (catalog item,
+/// parent's photo, or the cardboard box) on a blue card, with a yellow dot when a chore
+/// is waiting for a parent.
 struct GoalCardView: View {
     let goal: Goal
     var isCompact: Bool = false

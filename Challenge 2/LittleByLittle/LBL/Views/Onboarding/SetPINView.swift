@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// The only onboarding screen. Asks for the PIN twice to confirm, reusing PINEntryView for both entries so
-/// the mismatch case gets the same shake/clear treatment as every other wrong-PIN moment.
-/// Per the PIN behavior spec (which wins over the mockup for behavior), entry auto-submits
-/// on the 4th digit and the flow advances automatically once the confirmation matches.
+/// The only setup screen: the parent picks a PIN and types it again to confirm. It moves
+/// on by itself after the 4th digit, and a mismatch shakes and clears like any wrong PIN.
 struct SetPINView: View {
     var onComplete: () -> Void
 

@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// Screen 17: every approved chore, grouped by month. Newest month is at the bottom and
-/// starts expanded, matching the mockup.
+/// Every approved chore, grouped by month. The newest month is at the bottom and
+/// starts open.
 struct HistoryView: View {
     @Query(sort: \ChoreCompletion.approvedAt) private var completions: [ChoreCompletion]
     @Environment(\.dismiss) private var dismiss
@@ -38,7 +38,7 @@ struct HistoryView: View {
                 }
             }
         }
-        // Fill the whole sheet: without this the background is only as wide as the content.
+        // Fill the whole sheet; otherwise the background is only as wide as the content.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DesignSystem.Colors.background.ignoresSafeArea())
         .navigationTitle("History")

@@ -1,12 +1,12 @@
 import SwiftUI
 import SwiftData
 
-/// Screen 09: a parent hands the phone back and enters their PIN right there to approve
-/// the chore immediately — no photo involved.
+/// A parent is nearby: they type their PIN on the kid's phone to approve the chore
+/// straight away, no photo needed.
 struct InPersonPINSheet: View {
     let chore: Chore
-    /// Passes whether this approval just reached the goal, so the caller can show the
-    /// celebration screen.
+    /// Tells the caller whether this approval reached the goal, so it can show the
+    /// celebration.
     var onApproved: (Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss

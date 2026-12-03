@@ -31,8 +31,7 @@ struct HomeHeader: View {
     }
 }
 
-/// The app background with a soft pool of light where the 3D object sits, so it reads as
-/// a little stage instead of floating on a flat color.
+/// The app background with a soft glow where the 3D object sits, like a little stage.
 struct HomeBackground: View {
     var body: some View {
         DesignSystem.Colors.background

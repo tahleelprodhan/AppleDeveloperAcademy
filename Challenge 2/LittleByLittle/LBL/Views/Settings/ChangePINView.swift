@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Reused from Account Settings to change the parent PIN: verify the current one, then
-/// enter a new one twice, same confirm pattern as SetPINView.
+/// Changes the parent PIN from Account settings: enter the current PIN, then the new
+/// one twice.
 struct ChangePINView: View {
     var onComplete: () -> Void
 

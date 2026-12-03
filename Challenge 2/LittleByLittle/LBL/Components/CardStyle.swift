@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The white rounded card with a thin blue-gray border used for rows throughout the app.
+/// The white rounded card with a thin border used for rows across the app.
 struct CardBackground: ViewModifier {
     var borderColor: Color = DesignSystem.Colors.cardBorder
 

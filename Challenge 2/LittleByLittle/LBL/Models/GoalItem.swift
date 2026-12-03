@@ -1,19 +1,18 @@
 import Foundation
 import UIKit
 
-/// One thing a kid can save for (bike, game console…), read from
-/// Resources/Goals3D/catalog.json. Each item ships a small USDZ model, shown live in 3D,
-/// and a PNG thumbnail for pickers and lists. To add an item, drop `<id>.usdz` and
-/// `<id>.png` into Goals3D and add a line to catalog.json — no code changes needed.
+/// Something a kid can save for (bike, phone…), listed in Resources/Goals3D/catalog.json.
+/// Each item has a small 3D model (`<id>.usdz`) and a picture (`<id>.png`). To add one,
+/// drop both files into Goals3D and add a line to catalog.json. No code changes needed.
 struct GoalItem: Identifiable, Hashable, Decodable, Sendable {
     let id: String
-    /// Short label for the picker tile ("Bike").
+    /// Short name on the picker tile ("Bike").
     let name: String
-    /// What the goal is called once chosen ("New bike"); the parent can edit it.
+    /// Starting goal name ("New bike"); the parent can change it.
     let goalName: String
-    /// Starting price in whole dollars; the parent can edit it.
+    /// Starting price in whole dollars; the parent can change it.
     let suggestedPrice: Int
-    /// Attribution for the 3D model (most are CC BY, which requires crediting the author).
+    /// Who made the 3D model, and its license. Most are CC BY, so we must credit the author.
     let author: String?
     let license: String?
     let source: String?
@@ -34,7 +33,7 @@ struct GoalItem: Identifiable, Hashable, Decodable, Sendable {
     }
 }
 
-/// Thumbnails are tiny, but decoding a PNG on every SwiftUI redraw still adds up.
+/// Keeps decoded thumbnails in memory so they aren't decoded again on every redraw.
 @MainActor
 enum ThumbnailCache {
     private static var images: [String: UIImage] = [:]

@@ -1,8 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Sample data for #Preview only — never linked into the real app target's runtime path.
-/// Mirrors the mockups: a "New bike" goal priced at $300 with $174 saved so far.
+/// Example data for previews and demo mode: a "New bike" goal priced at $300 with
+/// $174 saved.
 @MainActor
 enum SampleData {
     static let container: ModelContainer = {

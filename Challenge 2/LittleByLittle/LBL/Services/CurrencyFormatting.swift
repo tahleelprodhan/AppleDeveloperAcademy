@@ -1,7 +1,6 @@
 import Foundation
 
-/// Formats money as currency with no cents when the amount is a whole number ("$10"
-/// instead of "$10.00"), matching every price shown in the mockups.
+/// Formats money without cents when it's a whole number ("$10" instead of "$10.00").
 enum CurrencyFormatter {
     static func string(from amount: Decimal) -> String {
         let number = amount as NSDecimalNumber

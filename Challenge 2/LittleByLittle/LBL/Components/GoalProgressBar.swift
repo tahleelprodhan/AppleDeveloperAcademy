@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The "$X saved" label + progress track with a yellow thumb, shown on the Goals and
-/// Chores screens.
+/// "$X saved" with a progress bar, shown on the goals home and the chores screen.
 struct GoalProgressBar: View {
     let goal: Goal
 
