@@ -189,6 +189,8 @@ struct PickGoalItemView: View {
         }
         .background(DesignSystem.Colors.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        // Usually already done from the box screen; this covers adding a second goal.
+        .task { await StageScene.preload(GoalItem.catalog) }
     }
 
     private func tile(

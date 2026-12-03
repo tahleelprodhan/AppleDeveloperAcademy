@@ -29,6 +29,9 @@ struct GoalStageView: View {
     @State private var scene = StageScene()
     @State private var dragStartYaw: Float?
     @State private var isOnScreen = true
+    /// False until the 3D model is ready. Until then the item's picture stands in, so the
+    /// stage is never empty while a model loads (slowest on the Simulator).
+    @State private var isLoaded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -48,6 +51,10 @@ struct GoalStageView: View {
                     content.add(scene.root)
                     if !reduceMotion { scene.startIdleMotion() }
                 }
+                .opacity(isReady ? 1 : 0)
+                if !isReady {
+                    stillImage.transition(.opacity)
+                }
             } else {
                 stillImage
             }
@@ -57,6 +64,9 @@ struct GoalStageView: View {
         .task(id: subject) {
             await scene.show(subject, animated: scene.hasContent && !reduceMotion)
             scene.setBoxOpen(isOpen, animated: false)
+            if scene.hasContent && !isLoaded {
+                withAnimation(.easeOut(duration: 0.25)) { isLoaded = true }
+            }
         }
         .onChange(of: isOpen) { _, open in
             scene.setBoxOpen(open, animated: !reduceMotion)
@@ -76,6 +86,9 @@ struct GoalStageView: View {
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(onTap == nil ? .isImage : .isButton)
     }
+
+    /// The cardboard box is built in code, so it's ready at once; items load from a file.
+    private var isReady: Bool { isLoaded || subject == .box }
 
     /// What a covered stage shows instead: a picture of the same object.
     @ViewBuilder
@@ -100,8 +113,18 @@ final class StageScene {
     private var currentSubject: StageSubject?
     private var box: CardboardBox?
 
-    /// Models already loaded and sized, copied instead of loaded again.
+    /// Models already loaded, copied instead of loaded again. Loads in progress are shared,
+    /// so a preload and a stage asking for the same model only read the file once.
     private static var modelCache: [String: Entity] = [:]
+    private static var loading: [String: Task<Entity?, Never>] = [:]
+
+    /// Loads models in the background before they're needed (e.g. the whole catalog while
+    /// the goal picker is open), so they appear instantly. All nine are under 1 MB of files.
+    static func preload(_ items: [GoalItem]) async {
+        for item in items where modelCache[item.id] == nil {
+            _ = await loadedModel(for: item)
+        }
+    }
 
     var hasContent: Bool { current != nil }
 
@@ -214,10 +237,19 @@ final class StageScene {
     }
 
     private static func model(for item: GoalItem) async -> Entity? {
-        if let cached = modelCache[item.id] { return cached.clone(recursive: true) }
-        guard let url = item.modelURL, let entity = try? await Entity(contentsOf: url) else { return nil }
-        modelCache[item.id] = entity
-        return entity.clone(recursive: true)
+        await loadedModel(for: item)?.clone(recursive: true)
+    }
+
+    private static func loadedModel(for item: GoalItem) async -> Entity? {
+        if let cached = modelCache[item.id] { return cached }
+        if let inFlight = loading[item.id] { return await inFlight.value }
+        guard let url = item.modelURL else { return nil }
+        let task = Task { @MainActor in try? await Entity(contentsOf: url) }
+        loading[item.id] = task
+        let entity = await task.value
+        loading[item.id] = nil
+        if let entity { modelCache[item.id] = entity }
+        return entity
     }
 
     /// Resizes a model so its biggest side is `size`, centers it and stands it on the floor,
