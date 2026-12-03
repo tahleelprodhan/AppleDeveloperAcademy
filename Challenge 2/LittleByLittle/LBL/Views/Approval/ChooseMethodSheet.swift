@@ -18,7 +18,7 @@ struct ChooseMethodSheet: View {
         VStack(spacing: 24) {
             Image(systemName: "lock.fill")
                 .font(.title2)
-                .foregroundStyle(DesignSystem.Colors.navyText)
+                .foregroundStyle(DesignSystem.Colors.onAccent)
                 .frame(width: 56, height: 56)
                 .background(Circle().fill(DesignSystem.Colors.accentYellow))
 

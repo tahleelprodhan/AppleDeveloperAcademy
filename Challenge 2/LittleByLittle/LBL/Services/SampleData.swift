@@ -18,7 +18,7 @@ enum SampleData {
         let parent = ParentAccount(name: "Jordan Parker", email: "jordan@example.com")
         context.insert(parent)
 
-        let goal = Goal(name: "New bike", price: 300, createdAt: Date(timeIntervalSinceNow: -60 * 60 * 24 * 120))
+        let goal = Goal(name: "New bike", price: 300, createdAt: Date(timeIntervalSinceNow: -60 * 60 * 24 * 120), itemID: "bike")
         context.insert(goal)
 
         let starterChores: [(String, Decimal, ChoreStatus)] = [

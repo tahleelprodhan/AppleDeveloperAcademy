@@ -11,6 +11,9 @@ final class Goal: Identifiable {
     /// Set once savedAmount reaches price; drives the "completed" state and keeps a
     /// finished goal from re-triggering the celebration screen.
     var completedAt: Date?
+    /// Which GoalItem from the catalog this goal shows in 3D (e.g. "bike"); nil for a
+    /// "Something else" goal, which shows the parent's photo or the cardboard box.
+    var itemID: String?
 
     @Relationship(deleteRule: .cascade, inverse: \Chore.goal)
     var chores: [Chore] = []
@@ -24,7 +27,8 @@ final class Goal: Identifiable {
         price: Decimal,
         photo: Data? = nil,
         createdAt: Date = .now,
-        completedAt: Date? = nil
+        completedAt: Date? = nil,
+        itemID: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -32,6 +36,7 @@ final class Goal: Identifiable {
         self.photo = photo
         self.createdAt = createdAt
         self.completedAt = completedAt
+        self.itemID = itemID
     }
 }
 

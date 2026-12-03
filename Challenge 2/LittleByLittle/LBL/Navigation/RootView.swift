@@ -6,7 +6,7 @@ import SwiftData
 /// "hasCompletedOnboarding" flag to drift out of sync with that.
 struct RootView: View {
     @Query private var parents: [ParentAccount]
-    @State private var pinIsSet = PINStore.isSet
+    @State private var pinIsSet = Self.startsWithPIN
 
     var body: some View {
         if let parent = parents.first, pinIsSet {
@@ -14,6 +14,13 @@ struct RootView: View {
         } else {
             OnboardingFlow(onComplete: { pinIsSet = true })
         }
+    }
+
+    private static var startsWithPIN: Bool {
+        #if DEBUG
+        if DemoMode.current != nil { return true }
+        #endif
+        return PINStore.isSet
     }
 }
 
@@ -26,11 +33,15 @@ private struct MainFlow: View {
 
     var body: some View {
         NavigationStack {
-            if goals.isEmpty {
-                WelcomeView(parent: parent)
-            } else {
-                GoalsCarouselView(parent: parent)
+            Group {
+                if goals.isEmpty {
+                    WelcomeView(parent: parent)
+                } else {
+                    GoalsCarouselView(parent: parent)
+                }
             }
+            .transition(.opacity)
+            .animation(.easeInOut(duration: 0.35), value: goals.isEmpty)
         }
     }
 }

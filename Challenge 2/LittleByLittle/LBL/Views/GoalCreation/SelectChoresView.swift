@@ -1,13 +1,5 @@
 import SwiftUI
 import SwiftData
-import PhotosUI
-
-/// A chore being configured on screen 04 before the goal is created.
-private struct ChoreDraft: Identifiable {
-    let id = UUID()
-    var title: String
-    var priceText: String
-}
 
 /// Kept for compatibility with CreateGoalPINView preview.
 struct GoalDraft {
@@ -17,41 +9,44 @@ struct GoalDraft {
     var chores: [(title: String, value: Decimal)]
 }
 
-/// Screen 04: choose a goal photo/name/price and enter chores whose values add up to
-/// the exact goal amount. Creates the goal directly without asking for a PIN again.
+/// Step 3 of creating a goal: add chores whose values add up to the exact goal price,
+/// then create the goal. Name, price and item come from the earlier steps via the draft.
 struct SelectChoresView: View {
+    @Bindable var draft: NewGoalDraft
     var onFinished: () -> Void
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
 
-    @State private var goalName = ""
-    @State private var priceText = ""
-    @State private var photoData: Data?
-    @State private var photoPickerItem: PhotosPickerItem?
-    @State private var chores: [ChoreDraft] = []
     @State private var newChoreTitle = ""
     @State private var newChorePriceText = ""
+    @FocusState private var focusedField: Field?
 
-    private var price: Decimal? { parseAmount(priceText) }
+    private enum Field: Hashable { case newTitle, newPrice }
+
+    private static let suggestions = [
+        "Wash dishes", "Clean room", "Take out trash", "Vacuum",
+        "Fold laundry", "Walk the dog", "Water plants", "Yard clean-up"
+    ]
+
+    private var price: Decimal? { draft.price }
 
     private var choresTotal: Decimal {
-        chores.reduce(Decimal.zero) { sum, draft in
-            let value = parseAmount(draft.priceText) ?? 0
+        draft.chores.reduce(Decimal.zero) { sum, chore in
+            let value = MoneyInput.parse(chore.priceText) ?? 0
             return sum + (value > 0 ? value : 0)
         }
     }
 
     private var validChores: [(title: String, value: Decimal)] {
-        chores.compactMap { draft in
-            let title = draft.title.trimmingCharacters(in: .whitespaces)
-            guard !title.isEmpty, let value = parseAmount(draft.priceText), value > 0 else { return nil }
+        draft.chores.compactMap { chore in
+            let title = chore.title.trimmingCharacters(in: .whitespaces)
+            guard !title.isEmpty, let value = MoneyInput.parse(chore.priceText), value > 0 else { return nil }
             return (title, value)
         }
     }
 
     private var allChoresComplete: Bool {
-        !chores.isEmpty && validChores.count == chores.count
+        !draft.chores.isEmpty && validChores.count == draft.chores.count
     }
 
     private var matchesGoalAmount: Bool {
@@ -60,13 +55,7 @@ struct SelectChoresView: View {
     }
 
     private var isValid: Bool {
-        !goalName.trimmingCharacters(in: .whitespaces).isEmpty
-            && allChoresComplete
-            && matchesGoalAmount
-    }
-
-    private var hasUntiedChores: Bool {
-        !chores.isEmpty && !matchesGoalAmount
+        draft.hasNameAndPrice && allChoresComplete && matchesGoalAmount
     }
 
     private var canAddMoreChores: Bool {
@@ -74,28 +63,28 @@ struct SelectChoresView: View {
         return choresTotal < goalPrice
     }
 
+    private var unusedSuggestions: [String] {
+        let taken = Set(draft.chores.map { $0.title.lowercased() })
+        return Self.suggestions.filter { !taken.contains($0.lowercased()) }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                photoBanner
+            VStack(alignment: .leading, spacing: 22) {
+                StepHeader(
+                    step: 3,
+                    title: "Which chores earn it?",
+                    subtitle: "Add chores until they add up to the price."
+                )
 
-                VStack(alignment: .leading, spacing: 16) {
-                    field(title: "Goal name") {
-                        TextField("New bike", text: $goalName)
-                    }
-                    field(title: "Price") {
-                        TextField("$300", text: $priceText)
-                            .keyboardType(.decimalPad)
-                    }
-                }
-
+                goalSummary
                 choreSection
             }
             .padding(DesignSystem.Metrics.screenPadding)
-            .padding(.bottom, 120)
+            .padding(.bottom, 140)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(DesignSystem.Colors.background.ignoresSafeArea())
-        .interactiveDismissDisabled(hasUntiedChores)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 tieOutBanner
@@ -105,13 +94,31 @@ struct SelectChoresView: View {
             .padding(.vertical, 12)
             .background(.ultraThinMaterial)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button("Back") { dismiss() }
-                    .disabled(hasUntiedChores)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The goal being built, with how much of its price the chores cover so far.
+    private var goalSummary: some View {
+        HStack(spacing: 14) {
+            GoalArtwork(item: draft.item, photo: draft.item == nil ? draft.photoData : nil)
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(draft.name)
+                    .font(.headline)
+                    .foregroundStyle(DesignSystem.Colors.navyText)
+                if let goalPrice = price, goalPrice > 0 {
+                    ProgressView(value: min(1, NSDecimalNumber(decimal: choresTotal / goalPrice).doubleValue))
+                        .tint(matchesGoalAmount ? DesignSystem.Colors.successGreen : DesignSystem.Colors.primaryBlue)
+                    Text("\(CurrencyFormatter.string(from: choresTotal)) of \(CurrencyFormatter.string(from: goalPrice)) planned")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .cardStyle()
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -127,69 +134,17 @@ struct SelectChoresView: View {
                 } else if difference > 0 {
                     Image(systemName: "info.circle.fill")
                         .foregroundStyle(DesignSystem.Colors.primaryBlue)
-                    Text("Total \(CurrencyFormatter.string(from: choresTotal)) of \(CurrencyFormatter.string(from: goalPrice)) — add \(CurrencyFormatter.string(from: difference)) more")
+                    Text("Add \(CurrencyFormatter.string(from: difference)) more in chores")
                         .foregroundStyle(DesignSystem.Colors.navyText)
                 } else {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(DesignSystem.Colors.dangerRed)
-                    Text("Total \(CurrencyFormatter.string(from: choresTotal)) of \(CurrencyFormatter.string(from: goalPrice)) — \(CurrencyFormatter.string(from: -difference)) over")
+                    Text("\(CurrencyFormatter.string(from: -difference)) over the price — lower a chore")
                         .foregroundStyle(DesignSystem.Colors.dangerRed)
                 }
             }
             .font(.caption.bold())
             .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            Text("Enter a goal price and add chores that equal it exactly.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private var photoBanner: some View {
-        PhotosPicker(selection: $photoPickerItem, matching: .images) {
-            ZStack {
-                RoundedRectangle(cornerRadius: DesignSystem.Metrics.cornerRadius)
-                    .fill(DesignSystem.Colors.primaryBlue)
-                if let photoData, let uiImage = UIImage(data: photoData) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .scaledToFill()
-                        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Metrics.cornerRadius))
-                } else {
-                    VStack(spacing: 8) {
-                        Image(systemName: "photo.badge.plus")
-                            .font(.title)
-                        Text("Add goal photo")
-                            .font(.subheadline.bold())
-                    }
-                    .foregroundStyle(.white)
-                }
-            }
-            .frame(height: 160)
-            .clipped()
-        }
-        .onChange(of: photoPickerItem) { _, newItem in
-            Task {
-                if let data = try? await newItem?.loadTransferable(type: Data.self),
-                   let uiImage = UIImage(data: data) {
-                    photoData = ImageCompression.jpegData(from: uiImage)
-                }
-            }
-        }
-        .accessibilityLabel("Add goal photo")
-    }
-
-    private func field(title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.caption.bold())
-                .foregroundStyle(.secondary)
-            content()
-                .padding(14)
-                .background(DesignSystem.Colors.cardBackground)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(DesignSystem.Colors.cardBorder, lineWidth: 1))
         }
     }
 
@@ -198,56 +153,92 @@ struct SelectChoresView: View {
             HStack {
                 Text("Chores")
                     .font(.headline)
+                    .foregroundStyle(DesignSystem.Colors.navyText)
                 Spacer()
-                Text("Amount")
+                Text("Pays")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            if chores.isEmpty {
-                Text("No chores added yet. Add chores below until they equal the goal price.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.vertical, 4)
-            }
-
-            ForEach($chores) { $draft in
-                choreRow($draft)
+            ForEach($draft.chores) { $chore in
+                choreRow($chore)
             }
 
             if canAddMoreChores {
-                HStack(spacing: 8) {
-                    TextField("Chore name", text: $newChoreTitle)
-                        .padding(14)
-                        .background(DesignSystem.Colors.cardBackground)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(DesignSystem.Colors.cardBorder, lineWidth: 1))
-
-                    HStack(spacing: 2) {
-                        Text("$")
-                        TextField("0", text: $newChorePriceText)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 48)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 14)
-                    .background(DesignSystem.Colors.cardBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(DesignSystem.Colors.cardBorder, lineWidth: 1))
-
-                    Button("Add", action: addChore)
-                        .font(.subheadline.bold())
-                        .foregroundStyle(newChoreTitle.trimmingCharacters(in: .whitespaces).isEmpty ? .secondary : DesignSystem.Colors.primaryBlue)
-                        .disabled(newChoreTitle.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
+                newChoreRow
+                suggestionChips
             }
         }
     }
 
-    private func choreRow(_ draft: Binding<ChoreDraft>) -> some View {
+    private var newChoreRow: some View {
+        HStack(spacing: 8) {
+            TextField("Chore name", text: $newChoreTitle)
+                .focused($focusedField, equals: .newTitle)
+                .submitLabel(.next)
+                .onSubmit { focusedField = .newPrice }
+                .padding(14)
+                .background(DesignSystem.Colors.cardBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(DesignSystem.Colors.cardBorder, lineWidth: 1))
+
+            HStack(spacing: 2) {
+                Text("$")
+                TextField("0", text: $newChorePriceText)
+                    .keyboardType(.decimalPad)
+                    .focused($focusedField, equals: .newPrice)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 48)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 14)
+            .background(DesignSystem.Colors.cardBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(DesignSystem.Colors.cardBorder, lineWidth: 1))
+
+            Button("Add", action: addChore)
+                .font(.subheadline.bold())
+                .foregroundStyle(newChoreTitle.trimmingCharacters(in: .whitespaces).isEmpty ? .secondary : DesignSystem.Colors.primaryBlue)
+                .disabled(newChoreTitle.trimmingCharacters(in: .whitespaces).isEmpty)
+                .frame(minWidth: DesignSystem.Metrics.minTapTarget, minHeight: DesignSystem.Metrics.minTapTarget)
+        }
+    }
+
+    /// One-tap ideas, so nobody has to type "Wash dishes" for the hundredth time.
+    @ViewBuilder
+    private var suggestionChips: some View {
+        if !unusedSuggestions.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Ideas")
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(unusedSuggestions, id: \.self) { suggestion in
+                            Button {
+                                newChoreTitle = suggestion
+                                focusedField = .newPrice
+                            } label: {
+                                Label(suggestion, systemImage: "plus")
+                                    .font(.subheadline)
+                                    .foregroundStyle(DesignSystem.Colors.navyText)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .background(DesignSystem.Colors.cardBackground, in: Capsule())
+                                    .overlay(Capsule().stroke(DesignSystem.Colors.cardBorder, lineWidth: 1))
+                            }
+                            .buttonStyle(PressableStyle())
+                        }
+                    }
+                }
+                .scrollClipDisabled()
+            }
+        }
+    }
+
+    private func choreRow(_ chore: Binding<ChoreDraft>) -> some View {
         HStack(spacing: 10) {
-            TextField("Chore name", text: draft.title)
+            TextField("Chore name", text: chore.title)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
                 .background(DesignSystem.Colors.cardBackground)
@@ -256,7 +247,7 @@ struct SelectChoresView: View {
 
             HStack(spacing: 2) {
                 Text("$")
-                TextField("0", text: draft.priceText)
+                TextField("0", text: chore.priceText)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .frame(width: 48)
@@ -268,32 +259,35 @@ struct SelectChoresView: View {
             .overlay(Capsule().stroke(DesignSystem.Colors.cardBorder, lineWidth: 1))
 
             Button(role: .destructive) {
-                chores.removeAll { $0.id == draft.wrappedValue.id }
+                withAnimation { draft.chores.removeAll { $0.id == chore.wrappedValue.id } }
             } label: {
                 Image(systemName: "minus.circle.fill")
                     .foregroundStyle(DesignSystem.Colors.dangerRed)
                     .font(.title3)
             }
             .frame(width: DesignSystem.Metrics.minTapTarget, height: DesignSystem.Metrics.minTapTarget)
-            .accessibilityLabel("Remove \(draft.wrappedValue.title)")
+            .accessibilityLabel("Remove \(chore.wrappedValue.title)")
         }
     }
 
     private func addChore() {
         let title = newChoreTitle.trimmingCharacters(in: .whitespaces)
         guard !title.isEmpty else { return }
-        let priceInput = newChorePriceText.trimmingCharacters(in: .whitespaces)
-        chores.append(ChoreDraft(title: title, priceText: priceInput))
+        withAnimation {
+            draft.chores.append(ChoreDraft(title: title, priceText: newChorePriceText.trimmingCharacters(in: .whitespaces)))
+        }
         newChoreTitle = ""
         newChorePriceText = ""
+        focusedField = canAddMoreChores ? .newTitle : nil
     }
 
     private func createGoal() {
         guard let goalPrice = price, isValid else { return }
         let goal = Goal(
-            name: goalName.trimmingCharacters(in: .whitespaces),
+            name: draft.name.trimmingCharacters(in: .whitespaces),
             price: goalPrice,
-            photo: photoData
+            photo: draft.item == nil ? draft.photoData : nil,
+            itemID: draft.item?.id
         )
         modelContext.insert(goal)
         for (index, chore) in validChores.enumerated() {
@@ -303,22 +297,20 @@ struct SelectChoresView: View {
                 goal.chores.append(choreModel)
             }
         }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         onFinished()
-    }
-
-    private func parseAmount(_ text: String) -> Decimal? {
-        let cleaned = text
-            .replacingOccurrences(of: "$", with: "")
-            .replacingOccurrences(of: ",", with: "")
-            .trimmingCharacters(in: .whitespaces)
-        guard !cleaned.isEmpty else { return nil }
-        return Decimal(string: cleaned)
     }
 }
 
 #Preview {
-    NavigationStack {
-        SelectChoresView(onFinished: {})
+    let draft = NewGoalDraft()
+    draft.choose(GoalItem.catalog.first)
+    if draft.name.isEmpty {
+        draft.name = "New bike"
+        draft.priceText = "300"
+    }
+    return NavigationStack {
+        SelectChoresView(draft: draft, onFinished: {})
     }
     .modelContainer(SampleData.container)
 }

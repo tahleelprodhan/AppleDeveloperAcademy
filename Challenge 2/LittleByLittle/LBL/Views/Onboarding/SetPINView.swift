@@ -3,8 +3,7 @@ import SwiftUI
 /// Screen 02. Asks for the PIN twice to confirm, reusing PINEntryView for both entries so
 /// the mismatch case gets the same shake/clear treatment as every other wrong-PIN moment.
 /// Per the PIN behavior spec (which wins over the mockup for behavior), entry auto-submits
-/// on the 4th digit; "Complete Set Up" is shown to match the mockup but the flow advances
-/// automatically once the confirmation matches.
+/// on the 4th digit and the flow advances automatically once the confirmation matches.
 struct SetPINView: View {
     var onComplete: () -> Void
 
@@ -36,30 +35,27 @@ struct SetPINView: View {
             }
             .frame(maxWidth: .infinity)
 
-            HStack {
-                Spacer()
-                switch stage {
-                case .enter:
-                    PINEntryView(verify: { pin in
-                        firstPIN = pin
-                        return true
-                    }, onSuccess: {
-                        stage = .confirm
-                    })
-                    .id("enter")
-                case .confirm:
-                    PINEntryView(verify: { $0 == firstPIN }, onSuccess: {
+            PINEntryView(
+                verify: { pin in
+                    switch stage {
+                    case .enter: firstPIN = pin; return true
+                    case .confirm: return pin == firstPIN
+                    }
+                },
+                onSuccess: {
+                    switch stage {
+                    case .enter: stage = .confirm
+                    case .confirm:
                         try? PINStore.set(firstPIN)
                         onComplete()
-                    })
-                    .id("confirm")
-                }
-                Spacer()
-            }
+                    }
+                },
+                resetKey: stage == .enter ? 0 : 1
+            )
+            .frame(maxWidth: .infinity)
 
             Spacer()
-
-            PrimaryButton(title: "Complete Set Up", isEnabled: false) {}
+            Spacer()
         }
         .padding(DesignSystem.Metrics.screenPadding)
         .background(DesignSystem.Colors.background.ignoresSafeArea())

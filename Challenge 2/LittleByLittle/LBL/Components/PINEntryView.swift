@@ -9,6 +9,9 @@ struct PINEntryView: View {
     /// callers only supply how to check a PIN.
     let verify: (String) -> Bool
     var onSuccess: () -> Void = {}
+    /// Change this to clear the boxes for the next entry (e.g. "enter" → "confirm").
+    /// Prefer it over `.id(...)`, which rebuilds the field and makes the keyboard bounce.
+    var resetKey: Int = 0
 
     @State private var digits: [String] = ["", "", "", ""]
     @State private var shakeTrigger: CGFloat = 0
@@ -51,6 +54,10 @@ struct PINEntryView: View {
         }
         .onAppear { isFocused = true }
         .onReceive(timer) { now = $0 }
+        .onChange(of: resetKey) {
+            digits = ["", "", "", ""]
+            isFocused = true
+        }
     }
 
     private func pinBox(filled: Bool) -> some View {

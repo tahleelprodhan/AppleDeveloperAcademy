@@ -15,6 +15,7 @@ struct AccountSettingsView: View {
     @State private var photoData: Data?
     @State private var photoPickerItem: PhotosPickerItem?
     @State private var showingChangePIN = false
+    @State private var showingPINChanged = false
     @State private var showingDeletePIN = false
     @State private var showingDeleteConfirm = false
 
@@ -62,6 +63,10 @@ struct AccountSettingsView: View {
                 Text("Permanently removes your account, every goal, chore, and the approval history from this device.")
             }
 
+            Section("About") {
+                NavigationLink("3D model credits") { ModelCreditsView() }
+            }
+
             #if DEBUG
             Section {
                 Button("Reset app", role: .destructive, action: wipeEverything)
@@ -82,9 +87,13 @@ struct AccountSettingsView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingChangePIN) {
-            NavigationStack { ChangePINView(onComplete: { showingChangePIN = false }) }
+        .navigationDestination(isPresented: $showingChangePIN) {
+            ChangePINView(onComplete: {
+                showingChangePIN = false
+                showingPINChanged = true
+            })
         }
+        .toast(isPresented: $showingPINChanged, message: "PIN changed")
         .sheet(isPresented: $showingDeletePIN) {
             DeleteDataPINSheet(onVerified: {
                 showingDeletePIN = false
@@ -124,6 +133,32 @@ struct AccountSettingsView: View {
         try? modelContext.delete(model: ParentAccount.self)
         PINStore.deleteAll()
         dismiss()
+    }
+}
+
+/// Credits for the 3D goal models, required by their CC BY licenses.
+private struct ModelCreditsView: View {
+    var body: some View {
+        List {
+            Section {
+                ForEach(GoalItem.catalog) { item in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.name).font(.headline)
+                        Text("by \(item.author ?? "Unknown") · \(item.license ?? "")")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        if let source = item.source, let url = URL(string: source) {
+                            Link(source, destination: url).font(.caption)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+            } footer: {
+                Text("Models were converted, recoloured and resized for this app.")
+            }
+        }
+        .navigationTitle("3D model credits")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

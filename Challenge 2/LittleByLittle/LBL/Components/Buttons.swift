@@ -10,7 +10,7 @@ struct PrimaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(.headline)
-                .foregroundStyle(DesignSystem.Colors.navyText)
+                .foregroundStyle(DesignSystem.Colors.onAccent)
                 .frame(maxWidth: .infinity)
                 .frame(height: DesignSystem.Metrics.buttonHeight)
         }

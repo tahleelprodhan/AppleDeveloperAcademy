@@ -16,6 +16,10 @@ enum DesignSystem {
         static let cameraBackground = Color(hex: "#0E1320")
         static let cardBorder = Color(light: "#C9D7F2", dark: "#2A3550")
         static let cardBackground = Color(light: "#FFFFFF", dark: "#141B2E")
+        /// The cardboard box shown before a goal is chosen.
+        static let cardboard = Color(light: "#C8955C", dark: "#D2A169")
+        /// Text on yellow buttons. Stays dark in Dark Mode, since the yellow doesn't change.
+        static let onAccent = Color(hex: "#0F1B3D")
     }
 
     enum Metrics {

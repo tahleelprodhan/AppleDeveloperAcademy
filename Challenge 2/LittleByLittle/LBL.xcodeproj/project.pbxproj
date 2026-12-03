@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F05D9FF54BDAE182B58BA21D /* Goals3D in Resources */ = {isa = PBXBuildFile; fileRef = E20E4358003258D39EFEF2DC /* Goals3D */; };
+		B88D93E2C4B155B98F5F6556 /* NewGoalFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 675917786C11ECCB22E0BB0B /* NewGoalFlow.swift */; };
+		8371228F60EFB292E127045B /* HomeChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A601140A6BAA95F1B59A1E2 /* HomeChrome.swift */; };
+		65D270C70F3F8612C42DE639 /* GoalArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 205B71BD129C1F2C87D959EA /* GoalArtwork.swift */; };
+		D312DE75E7C896A148204BCD /* GoalStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 575BFE8533F497278D5DE402 /* GoalStageView.swift */; };
+		0A600AC6A42058F57B2AF6D4 /* CardboardBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0FAFB8338C55AA247248BB6 /* CardboardBox.swift */; };
+		D4D67D20542B4E8A9670E306 /* GoalItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81F5CE8DB7D5A705A11BDAC /* GoalItem.swift */; };
 		B3E6BF2C290B70C633F117C9 /* LBLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0201398BA2C4162C994EE2D0 /* LBLTests.swift */; };
 		01D86DA71E699F2234AB0992 /* GoalProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219C3CC4860488D3CAB94A94 /* GoalProgressBar.swift */; };
 		076E8097E4A562B81F2B6865 /* ChooseMethodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */; };
@@ -60,6 +67,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		E20E4358003258D39EFEF2DC /* Goals3D */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Goals3D; sourceTree = "<group>"; };
+		675917786C11ECCB22E0BB0B /* NewGoalFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewGoalFlow.swift; sourceTree = "<group>"; };
+		1A601140A6BAA95F1B59A1E2 /* HomeChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeChrome.swift; sourceTree = "<group>"; };
+		205B71BD129C1F2C87D959EA /* GoalArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalArtwork.swift; sourceTree = "<group>"; };
+		575BFE8533F497278D5DE402 /* GoalStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalStageView.swift; sourceTree = "<group>"; };
+		E0FAFB8338C55AA247248BB6 /* CardboardBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardboardBox.swift; sourceTree = "<group>"; };
+		F81F5CE8DB7D5A705A11BDAC /* GoalItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalItem.swift; sourceTree = "<group>"; };
 		0201398BA2C4162C994EE2D0 /* LBLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LBLTests.swift; sourceTree = "<group>"; };
 		03FD779E37D06B4257CA2B1B /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseMethodSheet.swift; sourceTree = "<group>"; };
@@ -109,6 +123,7 @@
 		072A23E0A62B9FC248798DE0 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				F81F5CE8DB7D5A705A11BDAC /* GoalItem.swift */,
 				6A815C3F24C064EF71D1ADF1 /* Chore.swift */,
 				27CC0687ED6F69BC7DEE3239 /* ChoreCompletion.swift */,
 				5C6AF69AEB7A7EC73ADB43E9 /* Goal.swift */,
@@ -132,6 +147,7 @@
 		25DD2BA6FAF6F4B1E30159E4 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				E20E4358003258D39EFEF2DC /* Goals3D */,
 				9DAD39C6B5C22B2DB90743D6 /* Assets.xcassets */,
 			);
 			path = Resources;
@@ -204,6 +220,10 @@
 		603944B5CD563AE6AE01A137 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				1A601140A6BAA95F1B59A1E2 /* HomeChrome.swift */,
+				205B71BD129C1F2C87D959EA /* GoalArtwork.swift */,
+				575BFE8533F497278D5DE402 /* GoalStageView.swift */,
+				E0FAFB8338C55AA247248BB6 /* CardboardBox.swift */,
 				3FA2CB9D6C4A699CD8B0393D /* Buttons.swift */,
 				B81E0E37A2252A9C6BC1C08A /* CardStyle.swift */,
 				219C3CC4860488D3CAB94A94 /* GoalProgressBar.swift */,
@@ -235,6 +255,7 @@
 		72D63B3A4AF3D6ADF42B43AB /* GoalCreation */ = {
 			isa = PBXGroup;
 			children = (
+				675917786C11ECCB22E0BB0B /* NewGoalFlow.swift */,
 				D5E77802620ADF4976BF7A95 /* CreateGoalPINView.swift */,
 				239ECAF5693FC02EB63E0EE5 /* SelectChoresView.swift */,
 			);
@@ -364,6 +385,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F05D9FF54BDAE182B58BA21D /* Goals3D in Resources */,
 				746C405099EB6077AFA2109E /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -375,6 +397,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B88D93E2C4B155B98F5F6556 /* NewGoalFlow.swift in Sources */,
+				8371228F60EFB292E127045B /* HomeChrome.swift in Sources */,
+				65D270C70F3F8612C42DE639 /* GoalArtwork.swift in Sources */,
+				D312DE75E7C896A148204BCD /* GoalStageView.swift in Sources */,
+				0A600AC6A42058F57B2AF6D4 /* CardboardBox.swift in Sources */,
+				D4D67D20542B4E8A9670E306 /* GoalItem.swift in Sources */,
 				2E4F610FB38D1BB44AABF2C7 /* AccountSettingsView.swift in Sources */,
 				AAF4CF7377D9CBF1C39834C5 /* AccountSetupView.swift in Sources */,
 				634A03AE658E9F78B5E1C50A /* Buttons.swift in Sources */,
@@ -442,7 +470,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = LBL/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -511,7 +539,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -532,7 +560,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = LBL/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -550,7 +578,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -613,7 +641,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -631,7 +659,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

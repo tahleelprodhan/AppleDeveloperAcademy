@@ -39,7 +39,7 @@ struct ChoresListView: View {
             .padding(DesignSystem.Metrics.screenPadding)
         }
         .background(DesignSystem.Colors.background.ignoresSafeArea())
-        .navigationTitle("Goals")
+        .navigationTitle(goal.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { ChoreRules.resetStaleApprovals(for: goal) }
         .toast(isPresented: Binding(get: { toastMessage != nil }, set: { if !$0 { toastMessage = nil } }),
