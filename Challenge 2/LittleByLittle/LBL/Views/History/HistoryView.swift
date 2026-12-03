@@ -8,6 +8,7 @@ struct HistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var expandedMonth: Date?
     @State private var didSetInitialExpansion = false
+    @State private var selectedCompletion: ChoreCompletion?
 
     private var monthGroups: [(month: Date, completions: [ChoreCompletion])] {
         let calendar = Calendar.current
@@ -48,6 +49,9 @@ struct HistoryView: View {
                 Button("Back") { dismiss() }
             }
         }
+        .sheet(item: $selectedCompletion) { completion in
+            CompletionDetailsSheet(completion: completion)
+        }
         .onAppear {
             guard !didSetInitialExpansion else { return }
             didSetInitialExpansion = true
@@ -78,20 +82,8 @@ struct HistoryView: View {
             if isExpanded {
                 VStack(spacing: 14) {
                     ForEach(group.completions) { completion in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(completion.choreTitle)
-                                    .font(.subheadline.bold())
-                                    .foregroundStyle(.white)
-                                Text("Completed \(completion.approvedAt.formatted(.dateTime.month(.abbreviated).day()))")
-                                    .font(.caption)
-                                    .foregroundStyle(.white.opacity(0.8))
-                            }
-                            Spacer()
-                            Text(CurrencyFormatter.string(from: completion.value))
-                                .font(.subheadline.bold())
-                                .foregroundStyle(DesignSystem.Colors.accentYellow)
-                        }
+                        Button { selectedCompletion = completion } label: { historyRow(completion) }
+                            .buttonStyle(PressableStyle())
                     }
                 }
                 .padding(.horizontal, 16)
@@ -104,6 +96,25 @@ struct HistoryView: View {
             RoundedRectangle(cornerRadius: DesignSystem.Metrics.cornerRadius)
                 .stroke(DesignSystem.Colors.cardBorder, lineWidth: isExpanded ? 0 : 1)
         )
+    }
+
+    /// One approved chore. Tapping it shows the details and photo.
+    private func historyRow(_ completion: ChoreCompletion) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(completion.choreTitle)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.white)
+                Text("Completed \(completion.approvedAt.formatted(.dateTime.month(.abbreviated).day()))")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+            Spacer()
+            Text(CurrencyFormatter.string(from: completion.value))
+                .font(.subheadline.bold())
+                .foregroundStyle(DesignSystem.Colors.accentYellow)
+        }
+        .contentShape(Rectangle())
     }
 
     private func monthTitle(_ date: Date) -> String {

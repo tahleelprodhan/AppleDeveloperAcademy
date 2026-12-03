@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UIKit
 import Testing
 @testable import Little_By_Little
 
@@ -176,6 +177,75 @@ struct LBLTests {
         #expect(draft(price: "30", chores: [("Wash dishes", "10"), ("Clean room", "20")]).daysAtFullPace == 1)
         #expect(draft(price: "20", chores: [("Mow lawn", "25")]).daysAtFullPace == 1)
         #expect(draft(price: "", chores: [("Mow lawn", "25")]).daysAtFullPace == nil)
+    }
+
+    // MARK: Kept approval photos
+
+    private func photoData(side: CGFloat = 2000) -> Data {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side * 0.75))
+        let image = renderer.image { context in
+            UIColor.systemBlue.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: side, height: side * 0.75))
+        }
+        return image.jpegData(compressionQuality: 0.9)!
+    }
+
+    @Test func approvalKeepsASmallCopyOfThePhoto() throws {
+        let goal = makeGoal()
+        let dishes = try chore("Wash dishes", in: goal)
+        let sentAt = Date(timeIntervalSinceNow: -600)
+        dishes.pendingPhoto = photoData()
+        dishes.submittedAt = sentAt
+        dishes.status = .waitingForParent
+
+        ChoreRules.approve(dishes, in: context)
+
+        let completion = try #require(goal.completions.first)
+        let kept = try #require(completion.photo.flatMap(UIImage.init(data:)))
+        #expect(max(kept.size.width, kept.size.height) <= 640)
+        #expect(completion.submittedAt == sentAt)
+        #expect(!completion.wasApprovedInPerson)
+        #expect(dishes.pendingPhoto == nil)
+    }
+
+    @Test func inPersonApprovalHasNoPhoto() throws {
+        let goal = makeGoal()
+        ChoreRules.approve(try chore("Wash dishes", in: goal), in: context)
+        let completion = try #require(goal.completions.first)
+        #expect(completion.photo == nil)
+        #expect(completion.wasApprovedInPerson)
+    }
+
+    @Test func oldPhotosAreRemovedButApprovalsStay() throws {
+        let goal = makeGoal(chores: [("Wash dishes", 10), ("Clean room", 20)])
+        let old = Date(timeIntervalSinceNow: -Double(ChoreRules.photoKeepDays + 1) * 86_400)
+        for (title, date) in [("Wash dishes", old), ("Clean room", Date.now)] {
+            let item = try chore(title, in: goal)
+            item.pendingPhoto = photoData(side: 200)
+            item.submittedAt = date
+            ChoreRules.approve(item, in: context, now: date)
+        }
+
+        ChoreRules.removeOldPhotos(for: goal)
+
+        let oldOne = try #require(goal.completions.first { $0.choreTitle == "Wash dishes" })
+        let newOne = try #require(goal.completions.first { $0.choreTitle == "Clean room" })
+        #expect(oldOne.photo == nil)
+        #expect(newOne.photo != nil)
+        #expect(goal.savedAmount == 30)
+    }
+
+    @Test func completionsOfAChoreAreNewestFirst() throws {
+        let goal = makeGoal(chores: [("Wash dishes", 10), ("Clean room", 20)])
+        let dishes = try chore("Wash dishes", in: goal)
+        ChoreRules.approve(dishes, in: context, now: Date(timeIntervalSinceNow: -2 * 86_400))
+        dishes.status = .todo
+        ChoreRules.approve(dishes, in: context, now: .now)
+        ChoreRules.approve(try chore("Clean room", in: goal), in: context)
+
+        let list = ChoreRules.completions(of: dishes)
+        #expect(list.count == 2)
+        #expect(list[0].approvedAt > list[1].approvedAt)
     }
 
     // MARK: PIN hashing (no Keychain needed)

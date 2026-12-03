@@ -15,7 +15,11 @@ enum ImageCompression {
         let scale = maxDimension / largestSide
         let newSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
 
-        let renderer = UIGraphicsImageRenderer(size: newSize)
+        // Scale 1, so maxDimension is in pixels. The default is the screen's scale (3× on
+        // most iPhones), which made "1200" photos 3600 pixels wide and about 9× too big.
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: newSize, format: format)
         return renderer.image { _ in
             image.draw(in: CGRect(origin: .zero, size: newSize))
         }

@@ -16,6 +16,7 @@
 		2396E336F121DBE38B8EBC59 /* PhotoReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F105162D59F4B14F8EE0372D /* PhotoReviewView.swift */; };
 		23CA417079ABF31CC8B10DBD /* LBLApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C680CFC5231341D8B937861 /* LBLApp.swift */; };
 		2923FF099A71D716D720EBA1 /* ChoresListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A8F79A64A866C0886FA1BA4 /* ChoresListView.swift */; };
+		9E71121DB1604B8C6B6E6042 /* AddChoreSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6862A4D5380C45101FB33D9 /* AddChoreSheet.swift */; };
 		2BA90C4001EA65DF6419B7E6 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FA86D43A29655AD1E00E577 /* DesignSystem.swift */; };
 		2E4F610FB38D1BB44AABF2C7 /* AccountSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85513A533CC0E72FEA3ACB91 /* AccountSettingsView.swift */; };
 		2FF17EBBA6C528295604156B /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0026BB54FB26C795D18396E /* OnboardingFlow.swift */; };
@@ -31,6 +32,7 @@
 		746C405099EB6077AFA2109E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9DAD39C6B5C22B2DB90743D6 /* Assets.xcassets */; };
 		7479E3E3398C8D7B293CF99F /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FBC48E885B3090EBA27C28B /* WelcomeView.swift */; };
 		7AFF85BF9F907792E7D798F9 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5CA8F8A934236F22563FDD /* HistoryView.swift */; };
+		8B2B721CAD2890D7415462D5 /* CompletionDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C849437EE977D10BD75833 /* CompletionDetailsView.swift */; };
 		7B63514F2464234F62B257D7 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45AD83F73F74466FA0E6499E /* RootView.swift */; };
 		81AD83066CD81864F3B03618 /* GoalCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78DBD587827DE0338912744 /* GoalCardView.swift */; };
 		82E0BBC40A9E009A3CFB6567 /* SetPINView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73EA3EC44E8A46F4013E434C /* SetPINView.swift */; };
@@ -83,6 +85,7 @@
 		27CC0687ED6F69BC7DEE3239 /* ChoreCompletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoreCompletion.swift; sourceTree = "<group>"; };
 		2FBC48E885B3090EBA27C28B /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		3A8F79A64A866C0886FA1BA4 /* ChoresListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoresListView.swift; sourceTree = "<group>"; };
+		C6862A4D5380C45101FB33D9 /* AddChoreSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddChoreSheet.swift; sourceTree = "<group>"; };
 		3F5B4A56211D6E2F01709343 /* ChoreRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoreRules.swift; sourceTree = "<group>"; };
 		3FA2CB9D6C4A699CD8B0393D /* Buttons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Buttons.swift; sourceTree = "<group>"; };
 		42CA105315C07B4881F030A3 /* PINStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PINStore.swift; sourceTree = "<group>"; };
@@ -97,6 +100,7 @@
 		675917786C11ECCB22E0BB0B /* NewGoalFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewGoalFlow.swift; sourceTree = "<group>"; };
 		6A815C3F24C064EF71D1ADF1 /* Chore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chore.swift; sourceTree = "<group>"; };
 		6E5CA8F8A934236F22563FDD /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		17C849437EE977D10BD75833 /* CompletionDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionDetailsView.swift; sourceTree = "<group>"; };
 		73EA3EC44E8A46F4013E434C /* SetPINView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetPINView.swift; sourceTree = "<group>"; };
 		7E3937BCD892586BF1E3E6D2 /* ParentAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParentAccount.swift; sourceTree = "<group>"; };
 		85513A533CC0E72FEA3ACB91 /* AccountSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsView.swift; sourceTree = "<group>"; };
@@ -195,6 +199,7 @@
 			isa = PBXGroup;
 			children = (
 				6E5CA8F8A934236F22563FDD /* HistoryView.swift */,
+				17C849437EE977D10BD75833 /* CompletionDetailsView.swift */,
 			);
 			path = History;
 			sourceTree = "<group>";
@@ -246,6 +251,7 @@
 			isa = PBXGroup;
 			children = (
 				3A8F79A64A866C0886FA1BA4 /* ChoresListView.swift */,
+				C6862A4D5380C45101FB33D9 /* AddChoreSheet.swift */,
 				C78DBD587827DE0338912744 /* GoalCardView.swift */,
 				1E1B9022CD11EBBC58499CE7 /* GoalsCarouselView.swift */,
 			);
@@ -415,6 +421,7 @@
 				C1547EADF9EC8E5985E94FF9 /* ChoreCompletion.swift in Sources */,
 				EF0F395365C85755E4032190 /* ChoreRules.swift in Sources */,
 				2923FF099A71D716D720EBA1 /* ChoresListView.swift in Sources */,
+				9E71121DB1604B8C6B6E6042 /* AddChoreSheet.swift in Sources */,
 				4B3A462E06A306EB624A8AE4 /* ConfettiView.swift in Sources */,
 				230EE3E2CCC08BF2BF5BC5CC /* CreateGoalPINView.swift in Sources */,
 				A9F3B1B4DC247BBA224A0B4F /* CurrencyFormatting.swift in Sources */,
@@ -424,6 +431,7 @@
 				01D86DA71E699F2234AB0992 /* GoalProgressBar.swift in Sources */,
 				875941D4C3609E3D52E3D41D /* GoalsCarouselView.swift in Sources */,
 				7AFF85BF9F907792E7D798F9 /* HistoryView.swift in Sources */,
+				8B2B721CAD2890D7415462D5 /* CompletionDetailsView.swift in Sources */,
 				47A72AED5C39C44DE812B5D5 /* ImageCompression.swift in Sources */,
 				500249B514C5D7233E3BF617 /* InPersonPINSheet.swift in Sources */,
 				23CA417079ABF31CC8B10DBD /* LBLApp.swift in Sources */,

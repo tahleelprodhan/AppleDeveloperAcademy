@@ -11,11 +11,19 @@ struct PINEntryView: View {
     /// Change this number to clear the boxes for the next step (e.g. enter → confirm).
     /// Better than `.id(...)`, which rebuilds the field and makes the keyboard jump.
     var resetKey: Int = 0
+    /// Locks entry for 30 seconds after 5 wrong tries. Turned off while choosing a new PIN,
+    /// where a mismatch is a typo, not someone guessing.
+    var limitsAttempts: Bool = true
 
     @State private var digits: [String] = ["", "", "", ""]
     @State private var shakeTrigger: CGFloat = 0
     @State private var wrongAttempts = 0
     @State private var lockedUntil: Date?
+    /// True right after 4 digits were checked. The hidden text field can report the same
+    /// 4 digits a second time; without this, that echo was checked again against the next
+    /// step (the current PIN got saved as the "new" one, or the confirm step passed by
+    /// itself). Cleared as soon as the parent starts typing again.
+    @State private var justSubmitted = false
     @FocusState private var isFocused: Bool
 
     private var isLocked: Bool { lockedUntil != nil }
@@ -54,6 +62,7 @@ struct PINEntryView: View {
         }
         .onChange(of: resetKey) {
             digits = ["", "", "", ""]
+            wrongAttempts = 0
             isFocused = true
         }
     }
@@ -83,6 +92,10 @@ struct PINEntryView: View {
 
     private func handleInput(_ newValue: String) {
         let capped = String(newValue.filter(\.isNumber).prefix(4))
+        if justSubmitted {
+            guard capped.count < 4 else { return }
+            justSubmitted = false
+        }
         digits = capped.map(String.init) + Array(repeating: "", count: 4 - capped.count)
         if capped.count == 4 {
             submit(capped)
@@ -90,6 +103,7 @@ struct PINEntryView: View {
     }
 
     private func submit(_ pin: String) {
+        justSubmitted = true
         if verify(pin) {
             wrongAttempts = 0
             onSuccess()
@@ -98,7 +112,7 @@ struct PINEntryView: View {
             withAnimation(.default) { shakeTrigger += 1 }
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             digits = ["", "", "", ""]
-            if wrongAttempts >= 5 {
+            if limitsAttempts && wrongAttempts >= 5 {
                 lockedUntil = Date().addingTimeInterval(30)
                 wrongAttempts = 0
             }

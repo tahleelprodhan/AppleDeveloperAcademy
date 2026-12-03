@@ -38,9 +38,16 @@ struct GoalsCarouselView: View {
         .navigationDestination(item: $openGoal) { goal in
             ChoresListView(goal: goal)
         }
+        .task(id: goals.count) {
+            // Load every goal's model up front, so switching goals on the shelf is instant.
+            await StageScene.preload(goals.compactMap(\.item))
+        }
         .onAppear {
             if selectedGoalID == nil { selectedGoalID = goals.first?.id }
-            for goal in goals { ChoreRules.resetStaleApprovals(for: goal) }
+            for goal in goals {
+                ChoreRules.resetStaleApprovals(for: goal)
+                ChoreRules.removeOldPhotos(for: goal)
+            }
         }
         .onChange(of: goals.count) { oldCount, newCount in
             // Jump to a goal that was just created.

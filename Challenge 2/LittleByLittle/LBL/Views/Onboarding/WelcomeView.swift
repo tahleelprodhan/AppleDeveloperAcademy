@@ -46,6 +46,12 @@ struct WelcomeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(HomeBackground())
         .toolbar(.hidden, for: .navigationBar)
+        .task {
+            // Load the goal models while the parent looks at the box, so the one they pick
+            // shows up instantly. Waits a moment so the box itself appears first.
+            try? await Task.sleep(for: .milliseconds(600))
+            await StageScene.preload(GoalItem.catalog)
+        }
         .sheet(isPresented: $showingCreateGoal, onDismiss: { boxIsOpen = false }) {
             NewGoalFlow(onFinished: { showingCreateGoal = false })
         }
