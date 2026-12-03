@@ -1,12 +1,13 @@
 import SwiftUI
 
 /// The only setup screen: the parent picks a PIN and types it again to confirm. It moves
-/// on by itself after the 4th digit, and a mismatch shakes and clears like any wrong PIN.
+/// on by itself after the 4th digit. If the two don't match, it starts over and says why.
 struct SetPINView: View {
     var onComplete: () -> Void
 
     @State private var stage: Stage = .enter
     @State private var firstPIN = ""
+    @State private var message: String?
 
     private enum Stage { case enter, confirm }
 
@@ -21,13 +22,13 @@ struct SetPINView: View {
                     .frame(width: 56, height: 56)
                     .background(Circle().fill(DesignSystem.Colors.accentYellow))
                     .padding(.bottom, 6)
-                Text(stage == .enter ? "Create a parent PIN" : "Enter it again")
+                Text(stage == .enter ? "Create a parent PIN" : "Enter the same PIN again")
                     .font(DesignSystem.Typography.headline())
                     .multilineTextAlignment(.center)
                     .foregroundStyle(DesignSystem.Colors.navyText)
                 Text(stage == .enter
                      ? "Parents use it to approve chores. Kids shouldn't know it."
-                     : "Enter it again to confirm.")
+                     : "Just to be sure there's no typo.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -37,21 +38,43 @@ struct SetPINView: View {
             PINEntryView(
                 verify: { pin in
                     switch stage {
-                    case .enter: firstPIN = pin; return true
-                    case .confirm: return pin == firstPIN
+                    case .enter:
+                        firstPIN = pin
+                        return true
+                    case .confirm:
+                        guard pin == firstPIN else {
+                            // Start over: the parent may not remember which one was the typo.
+                            message = "Those didn't match. Choose your PIN again."
+                            firstPIN = ""
+                            stage = .enter
+                            return false
+                        }
+                        return true
                     }
                 },
                 onSuccess: {
                     switch stage {
-                    case .enter: stage = .confirm
+                    case .enter:
+                        message = nil
+                        stage = .confirm
                     case .confirm:
-                        try? PINStore.set(firstPIN)
-                        onComplete()
+                        do {
+                            try PINStore.set(firstPIN)
+                            onComplete()
+                        } catch {
+                            message = "Couldn't save the PIN. Please try again."
+                            firstPIN = ""
+                            stage = .enter
+                        }
                     }
                 },
-                resetKey: stage == .enter ? 0 : 1
+                resetKey: stage == .enter ? 0 : 1,
+                limitsAttempts: false
             )
             .frame(maxWidth: .infinity)
+
+            PINMessage(text: message)
+                .frame(maxWidth: .infinity)
 
             Spacer()
             Spacer()

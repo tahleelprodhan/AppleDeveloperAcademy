@@ -25,7 +25,8 @@ struct LBLApp: App {
 #if DEBUG
 /// Debug-only shortcut to try the app without onboarding. In Xcode, go to Product > Scheme >
 /// Edit Scheme > Run > Arguments and add `-LBLDemo goals` (sample goals) or `-LBLDemo empty`
-/// (the cardboard-box home). It uses throwaway data, so your real data is untouched.
+/// (the cardboard-box home). It uses throwaway data, so your real data is untouched. If no
+/// PIN was ever set on this device, the demo PIN is 1234.
 enum DemoMode: String {
     case goals, empty
 
@@ -39,6 +40,8 @@ enum DemoMode: String {
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container = try! ModelContainer(for: schema, configurations: [configuration])
         let context = container.mainContext
+        // Demo data skips onboarding, so make sure there's a PIN to test with.
+        if !PINStore.isSet { try? PINStore.set("1234") }
         switch mode {
         case .goals:
             SampleData.populate(context)
