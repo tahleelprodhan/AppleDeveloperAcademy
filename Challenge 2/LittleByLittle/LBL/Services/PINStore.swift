@@ -10,7 +10,7 @@ enum PINStoreError: Error {
 /// the PIN itself. The real PIN is never saved or logged anywhere: it's the only thing
 /// stopping a kid from approving their own chores.
 enum PINStore {
-    private static let service = "com.lbl.app.LBL.parentPIN"
+    private static let service = "com.tahleelprodhan.LittleByLittle.parentPIN"
     private static let hashAccount = "pinHash"
     private static let saltAccount = "pinSalt"
 
