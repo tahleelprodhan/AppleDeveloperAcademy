@@ -34,3 +34,19 @@ private struct MainFlow: View {
         }
     }
 }
+
+// RootView picks its screen from the Keychain PIN, so these preview each branch directly.
+#Preview("Main app") {
+    MainFlow(parent: ParentAccount(name: "Jordan Parker", email: "jordan@example.com"))
+        .modelContainer(SampleData.container)
+}
+
+#Preview("No goals yet") {
+    MainFlow(parent: ParentAccount(name: "Jordan Parker", email: "jordan@example.com"))
+        .modelContainer(for: [ParentAccount.self, Goal.self, Chore.self, ChoreCompletion.self], inMemory: true)
+}
+
+#Preview("Onboarding") {
+    OnboardingFlow(onComplete: {})
+        .modelContainer(for: [ParentAccount.self, Goal.self, Chore.self, ChoreCompletion.self], inMemory: true)
+}

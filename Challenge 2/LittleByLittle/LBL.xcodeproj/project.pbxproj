@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B3E6BF2C290B70C633F117C9 /* LBLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0201398BA2C4162C994EE2D0 /* LBLTests.swift */; };
 		01D86DA71E699F2234AB0992 /* GoalProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219C3CC4860488D3CAB94A94 /* GoalProgressBar.swift */; };
 		076E8097E4A562B81F2B6865 /* ChooseMethodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */; };
 		1FCF96064DD803FCD43B7454 /* Chore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A815C3F24C064EF71D1ADF1 /* Chore.swift */; };
@@ -59,6 +60,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0201398BA2C4162C994EE2D0 /* LBLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LBLTests.swift; sourceTree = "<group>"; };
 		03FD779E37D06B4257CA2B1B /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseMethodSheet.swift; sourceTree = "<group>"; };
 		0C812A54897C36DCD8C59618 /* AccountSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSetupView.swift; sourceTree = "<group>"; };
@@ -258,6 +260,7 @@
 		86B895B920EB992C174FAFD3 /* LBLTests */ = {
 			isa = PBXGroup;
 			children = (
+				0201398BA2C4162C994EE2D0 /* LBLTests.swift */,
 			);
 			path = LBLTests;
 			sourceTree = "<group>";
@@ -417,6 +420,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B3E6BF2C290B70C633F117C9 /* LBLTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -555,7 +559,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.lbl.app.LBLTests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LBL.app/LBL";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Little By Little.app/Little By Little";
 			};
 			name = Debug;
 		};
@@ -636,7 +640,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.lbl.app.LBLTests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LBL.app/LBL";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Little By Little.app/Little By Little";
 			};
 			name = Release;
 		};

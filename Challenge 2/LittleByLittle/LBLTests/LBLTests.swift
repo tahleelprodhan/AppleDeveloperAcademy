@@ -1,0 +1,158 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Little_By_Little
+
+/// Logic tests for the rules the screens depend on: how much is saved, when a goal is
+/// reached, what approve/reject do to a chore, and the PIN hash. Each test gets a fresh
+/// in-memory store, so nothing here touches the app's real data or Keychain.
+@MainActor
+struct LBLTests {
+    let context: ModelContext
+
+    init() throws {
+        let schema = Schema([ParentAccount.self, Goal.self, Chore.self, ChoreCompletion.self])
+        let container = try ModelContainer(
+            for: schema,
+            configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
+        )
+        context = ModelContext(container)
+    }
+
+    private func makeGoal(price: Decimal = 100, chores: [(String, Decimal)] = [("Wash dishes", 10)]) -> Goal {
+        let goal = Goal(name: "New bike", price: price)
+        context.insert(goal)
+        for (index, entry) in chores.enumerated() {
+            let chore = Chore(title: entry.0, value: entry.1, sortOrder: index, goal: goal)
+            context.insert(chore)
+            if !goal.chores.contains(where: { $0.id == chore.id }) { goal.chores.append(chore) }
+        }
+        return goal
+    }
+
+    private func chore(_ title: String, in goal: Goal) throws -> Chore {
+        try #require(goal.chores.first { $0.title == title })
+    }
+
+    // MARK: Saved amount and progress
+
+    @Test func savedAmountStartsAtZero() {
+        let goal = makeGoal()
+        #expect(goal.savedAmount == 0)
+        #expect(goal.progress == 0)
+    }
+
+    @Test func savedAmountSumsApprovedChores() throws {
+        let goal = makeGoal(chores: [("Wash dishes", 10), ("Clean room", 20)])
+        ChoreRules.approve(try chore("Wash dishes", in: goal), in: context)
+        ChoreRules.approve(try chore("Clean room", in: goal), in: context)
+        #expect(goal.savedAmount == 30)
+        #expect(goal.completions.count == 2)
+        #expect(abs(goal.progress - 0.3) < 0.0001)
+    }
+
+    @Test func progressNeverPassesOne() throws {
+        let goal = makeGoal(price: 10, chores: [("Mow lawn", 25)])
+        ChoreRules.approve(try chore("Mow lawn", in: goal), in: context)
+        #expect(goal.progress == 1)
+    }
+
+    @Test func progressIsZeroForFreeGoal() {
+        #expect(makeGoal(price: 0).progress == 0)
+    }
+
+    // MARK: Approve
+
+    @Test func approveClearsPhotoAndNote() throws {
+        let goal = makeGoal()
+        let dishes = try chore("Wash dishes", in: goal)
+        dishes.status = .waitingForParent
+        dishes.pendingPhoto = Data([1, 2, 3])
+        dishes.parentNote = "Try again"
+        dishes.submittedAt = .now
+
+        ChoreRules.approve(dishes, in: context)
+
+        #expect(dishes.status == .approved)
+        #expect(dishes.pendingPhoto == nil)
+        #expect(dishes.parentNote == nil)
+        #expect(dishes.submittedAt == nil)
+        #expect(goal.completions.first?.choreTitle == "Wash dishes")
+    }
+
+    @Test func approvingTwiceDoesNotDoubleCount() throws {
+        let goal = makeGoal()
+        let dishes = try chore("Wash dishes", in: goal)
+        ChoreRules.approve(dishes, in: context)
+        ChoreRules.approve(dishes, in: context)
+        #expect(goal.savedAmount == 10)
+    }
+
+    @Test func celebratesOnlyOnTheApprovalThatReachesThePrice() throws {
+        let goal = makeGoal(price: 30, chores: [("Wash dishes", 10), ("Clean room", 20), ("Vacuum", 10)])
+        #expect(ChoreRules.approve(try chore("Wash dishes", in: goal), in: context) == false)
+        #expect(goal.completedAt == nil)
+
+        #expect(ChoreRules.approve(try chore("Clean room", in: goal), in: context) == true)
+        #expect(goal.completedAt != nil)
+
+        #expect(ChoreRules.approve(try chore("Vacuum", in: goal), in: context) == false)
+    }
+
+    // MARK: Reject
+
+    @Test func rejectKeepsTrimmedNote() throws {
+        let goal = makeGoal()
+        let dishes = try chore("Wash dishes", in: goal)
+        dishes.pendingPhoto = Data([1])
+        ChoreRules.reject(dishes, note: "  Some plates are still dirty \n")
+        #expect(dishes.status == .sentBack)
+        #expect(dishes.parentNote == "Some plates are still dirty")
+        #expect(dishes.pendingPhoto == nil)
+        #expect(goal.savedAmount == 0)
+    }
+
+    @Test(arguments: [nil, "", "   \n"])
+    func rejectDropsEmptyNote(note: String?) throws {
+        let dishes = try chore("Wash dishes", in: makeGoal())
+        ChoreRules.reject(dishes, note: note)
+        #expect(dishes.parentNote == nil)
+    }
+
+    // MARK: Daily reset
+
+    @Test func approvalFromYesterdayResetsToTodo() throws {
+        let goal = makeGoal()
+        let dishes = try chore("Wash dishes", in: goal)
+        let now = Date()
+        let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: now))
+        ChoreRules.approve(dishes, in: context, now: yesterday)
+
+        ChoreRules.resetStaleApprovals(for: goal, now: now)
+
+        #expect(dishes.status == .todo)
+        #expect(goal.savedAmount == 10) // history is kept
+    }
+
+    @Test func approvalFromTodayStaysApproved() throws {
+        let goal = makeGoal()
+        let dishes = try chore("Wash dishes", in: goal)
+        let now = Date()
+        ChoreRules.approve(dishes, in: context, now: now)
+
+        ChoreRules.resetStaleApprovals(for: goal, now: now)
+
+        #expect(dishes.status == .approved)
+    }
+
+    // MARK: PIN hashing (pure function, no Keychain)
+
+    @Test func pinHashIsDeterministicAndSalted() {
+        let salt = Data(repeating: 7, count: 16)
+        let otherSalt = Data(repeating: 8, count: 16)
+        #expect(PINStore.hash(pin: "1234", salt: salt) == PINStore.hash(pin: "1234", salt: salt))
+        #expect(PINStore.hash(pin: "1234", salt: salt) != PINStore.hash(pin: "1235", salt: salt))
+        #expect(PINStore.hash(pin: "1234", salt: salt) != PINStore.hash(pin: "1234", salt: otherSalt))
+        #expect(PINStore.hash(pin: "1234", salt: salt).count == 32)
+    }
+}
