@@ -9,6 +9,15 @@
     "source": "https://poly.pizza/m/19VoUuA2pcN"
   },
   {
+    "id": "phone",
+    "name": "Phone",
+    "goalName": "New phone",
+    "suggestedPrice": 500,
+    "author": "Quaternius",
+    "license": "CC0 1.0",
+    "source": "https://poly.pizza/m/k2kgBepoMU"
+  },
+  {
     "id": "console",
     "name": "Console",
     "goalName": "Game console",

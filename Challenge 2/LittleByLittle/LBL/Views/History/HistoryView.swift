@@ -20,20 +20,26 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 12) {
-                if monthGroups.isEmpty {
-                    Text("No chores approved yet.")
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 60)
-                } else {
-                    ForEach(monthGroups, id: \.month) { group in
-                        monthSection(group)
+        Group {
+            if monthGroups.isEmpty {
+                ContentUnavailableView(
+                    "No history yet",
+                    systemImage: "clock.arrow.circlepath",
+                    description: Text("Every approved chore will show up here, grouped by month.")
+                )
+            } else {
+                ScrollView {
+                    VStack(spacing: 12) {
+                        ForEach(monthGroups, id: \.month) { group in
+                            monthSection(group)
+                        }
                     }
+                    .padding(DesignSystem.Metrics.screenPadding)
                 }
             }
-            .padding(DesignSystem.Metrics.screenPadding)
         }
+        // Fill the whole sheet: without this the background is only as wide as the content.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DesignSystem.Colors.background.ignoresSafeArea())
         .navigationTitle("History")
         .navigationBarTitleDisplayMode(.inline)
