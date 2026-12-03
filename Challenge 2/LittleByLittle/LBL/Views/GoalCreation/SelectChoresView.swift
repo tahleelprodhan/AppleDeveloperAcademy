@@ -9,6 +9,14 @@ struct GoalDraft {
     var chores: [(title: String, value: Decimal)]
 }
 
+/// One-tap chore ideas, used when creating a goal and when adding a chore later.
+enum ChoreIdeas {
+    static let all = [
+        "Wash dishes", "Clean room", "Take out trash", "Vacuum",
+        "Fold laundry", "Walk the dog", "Water plants", "Yard clean-up"
+    ]
+}
+
 /// Step 3 of creating a goal: add the chores that earn money for it, then create it.
 /// Chores reset every day and can be done again, so they don't need to add up to the
 /// price. The screen shows how many days the goal takes if every chore is done daily.
@@ -24,16 +32,11 @@ struct SelectChoresView: View {
 
     private enum Field: Hashable { case newTitle, newPrice }
 
-    private static let suggestions = [
-        "Wash dishes", "Clean room", "Take out trash", "Vacuum",
-        "Fold laundry", "Walk the dog", "Water plants", "Yard clean-up"
-    ]
-
     private var price: Decimal? { draft.price }
 
     private var unusedSuggestions: [String] {
         let taken = Set(draft.chores.map { $0.title.lowercased() })
-        return Self.suggestions.filter { !taken.contains($0.lowercased()) }
+        return ChoreIdeas.all.filter { !taken.contains($0.lowercased()) }
     }
 
     var body: some View {

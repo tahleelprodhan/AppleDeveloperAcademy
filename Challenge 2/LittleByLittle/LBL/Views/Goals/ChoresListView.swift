@@ -1,13 +1,16 @@
 import SwiftUI
 
 /// A goal's chores screen: the goal banner, progress, and the list of chores. Tapping a
-/// to-do or sent-back chore starts getting it approved; tapping a waiting one opens the
-/// parent review.
+/// to-do or sent-back chore starts getting it approved, a waiting one opens the parent
+/// review, and a done one shows when it was done and its photo. Parents can add chores
+/// here with their PIN.
 struct ChoresListView: View {
     let goal: Goal
 
     @State private var choreForApproval: Chore?
     @State private var choreForReview: Chore?
+    @State private var choreForDetails: Chore?
+    @State private var showingAddChore = false
     @State private var toastMessage: String?
     @State private var completedGoalForCelebration: Goal?
 
@@ -28,12 +31,7 @@ struct ChoresListView: View {
                             .onTapGesture { handleTap(chore) }
                     }
 
-                    if goal.chores.count > 4 {
-                        Text("Scroll to see all chores")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                    }
+                    addChoreButton
                 }
             }
             .padding(DesignSystem.Metrics.screenPadding)
@@ -41,7 +39,10 @@ struct ChoresListView: View {
         .background(DesignSystem.Colors.background.ignoresSafeArea())
         .navigationTitle(goal.name)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { ChoreRules.resetStaleApprovals(for: goal) }
+        .onAppear {
+            ChoreRules.resetStaleApprovals(for: goal)
+            ChoreRules.removeOldPhotos(for: goal)
+        }
         .toast(isPresented: Binding(get: { toastMessage != nil }, set: { if !$0 { toastMessage = nil } }),
                message: toastMessage ?? "")
         .sheet(item: $choreForApproval) { chore in
@@ -72,6 +73,14 @@ struct ChoresListView: View {
                 }
             )
         }
+        .sheet(item: $choreForDetails) { chore in
+            ChoreCompletionsSheet(chore: chore)
+        }
+        .sheet(isPresented: $showingAddChore) {
+            AddChoreSheet(goal: goal) { title in
+                toastMessage = "\(title) added"
+            }
+        }
         .fullScreenCover(item: $completedGoalForCelebration) { goal in
             CelebrationView(goal: goal)
         }
@@ -84,8 +93,32 @@ struct ChoresListView: View {
         case .waitingForParent:
             choreForReview = chore
         case .approved:
-            break
+            choreForDetails = chore
         }
+    }
+
+    /// Dashed "Add a chore" row under the list. It asks for the parent PIN first.
+    private var addChoreButton: some View {
+        Button { showingAddChore = true } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus.circle.fill")
+                Text("Add a chore")
+                Spacer()
+                Image(systemName: "lock.fill")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .font(.subheadline.bold())
+            .foregroundStyle(DesignSystem.Colors.primaryBlue)
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: DesignSystem.Metrics.cornerRadius)
+                    .strokeBorder(DesignSystem.Colors.primaryBlue.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel("Add a chore. Needs the parent PIN.")
     }
 }
 
