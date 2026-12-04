@@ -14,7 +14,8 @@ enum StageSubject: Equatable {
 
 /// A small 3D stage: one 3D view with a fixed camera, two lights and a turntable. The
 /// object sways gently and can be spun with a drag. Switching goals swaps the model
-/// inside the same view instead of creating a new one.
+/// inside the same view instead of creating a new one. While the stage is covered it shows
+/// a still picture, and it gets a fresh 3D scene for when it comes back.
 struct GoalStageView: View {
     var subject: StageSubject
     /// Opens or closes the flaps (only used for the box).
@@ -32,6 +33,8 @@ struct GoalStageView: View {
     /// False until the 3D model is ready. Until then the item's picture stands in, so the
     /// stage is never empty while a model loads (slowest on the Simulator).
     @State private var isLoaded = false
+    /// Goes up each time the stage is hidden and its scene is replaced.
+    @State private var sceneGeneration = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -45,12 +48,13 @@ struct GoalStageView: View {
                     .position(x: geometry.size.width / 2, y: geometry.size.height * 0.77)
             }
 
-            if isActive && isOnScreen {
+            if isVisible {
                 RealityView { content in
                     content.camera = .virtual
                     content.add(scene.root)
                     if !reduceMotion { scene.startIdleMotion() }
                 }
+                .id(sceneGeneration)
                 .opacity(isReady ? 1 : 0)
                 if !isReady {
                     stillImage.transition(.opacity)
@@ -61,7 +65,16 @@ struct GoalStageView: View {
         }
         .onAppear { isOnScreen = true }
         .onDisappear { isOnScreen = false }
-        .task(id: subject) {
+        .onChange(of: isVisible) { _, visible in
+            guard !visible else { return }
+            // Each 3D view gets a scene of its own. Reusing one scene in the 3D view that
+            // comes back left the stage empty, because the old view, while being torn
+            // down, took the shared objects with it. Models come from memory, so this is quick.
+            scene = StageScene(yaw: scene.yaw)
+            isLoaded = false
+            sceneGeneration += 1
+        }
+        .task(id: LoadKey(subject: subject, generation: sceneGeneration)) {
             await scene.show(subject, animated: scene.hasContent && !reduceMotion)
             scene.setBoxOpen(isOpen, animated: false)
             if scene.hasContent && !isLoaded {
@@ -85,6 +98,13 @@ struct GoalStageView: View {
         .accessibilityElement()
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(onTap == nil ? .isImage : .isButton)
+    }
+
+    private var isVisible: Bool { isActive && isOnScreen }
+
+    private struct LoadKey: Equatable {
+        let subject: StageSubject
+        let generation: Int
     }
 
     /// The cardboard box is built in code, so it's ready at once; items load from a file.
@@ -130,11 +150,12 @@ final class StageScene {
 
     /// How far the object is turned. It starts at an angle, which looks much more 3D than
     /// facing straight on.
-    var yaw: Float = -0.55 {
+    var yaw: Float {
         didSet { turntable.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0]) }
     }
 
-    init() {
+    init(yaw: Float = -0.55) {
+        self.yaw = yaw
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = 30
         camera.look(at: [0, 0.36, 0], from: [0, 1.05, 2.7], relativeTo: nil)
