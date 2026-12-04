@@ -12,7 +12,6 @@ struct AddChoreSheet: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var isUnlocked = false
-    @State private var pinMessage: String?
     @State private var title = ""
     @State private var priceText = ""
     @FocusState private var focusedField: Field?
@@ -54,41 +53,35 @@ struct AddChoreSheet: View {
     // MARK: - Step 1: parent PIN
 
     private var pinStep: some View {
-        VStack(spacing: 22) {
-            Spacer()
-            Image(systemName: "lock.fill")
-                .font(.title2)
-                .foregroundStyle(DesignSystem.Colors.onAccent)
-                .frame(width: 56, height: 56)
-                .background(Circle().fill(DesignSystem.Colors.accentYellow))
+        ScrollingScreen {
+            VStack(spacing: 22) {
+                Spacer()
+                Image(systemName: "lock.fill")
+                    .font(.title2)
+                    .foregroundStyle(DesignSystem.Colors.onAccent)
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(DesignSystem.Colors.accentYellow))
+                    .accessibilityHidden(true) // decorative
 
-            VStack(spacing: 6) {
-                Text("Parents only")
-                    .font(DesignSystem.Typography.headline(24))
-                    .foregroundStyle(DesignSystem.Colors.navyText)
-                Text("Enter your PIN to add a chore to \(goal.name).")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
+                VStack(spacing: 6) {
+                    Text("Parents only")
+                        .font(DesignSystem.Typography.headline(24))
+                        .foregroundStyle(DesignSystem.Colors.navyText)
+                    Text("Enter your PIN to add a chore to \(goal.name).")
+                        .font(.subheadline)
+                        .foregroundStyle(DesignSystem.Colors.secondaryText)
+                        .multilineTextAlignment(.center)
+                }
 
-            PINEntryView(
-                verify: { pin in
-                    let isRight = PINStore.verify(pin)
-                    pinMessage = isRight ? nil : "That PIN isn't right. Try again."
-                    return isRight
-                },
-                onSuccess: {
+                PINEntryView(verify: PINStore.verify) {
                     withAnimation(.easeInOut(duration: 0.3)) { isUnlocked = true }
                 }
-            )
 
-            PINMessage(text: pinMessage)
-
-            Spacer()
-            Spacer()
+                Spacer()
+                Spacer()
+            }
+            .padding(DesignSystem.Metrics.screenPadding)
         }
-        .padding(DesignSystem.Metrics.screenPadding)
     }
 
     // MARK: - Step 2: the chore
@@ -103,7 +96,7 @@ struct AddChoreSheet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("New chore for")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(DesignSystem.Colors.secondaryText)
                         Text(goal.name)
                             .font(.headline)
                             .foregroundStyle(DesignSystem.Colors.navyText)
@@ -120,8 +113,9 @@ struct AddChoreSheet: View {
 
                 field("Pays") {
                     HStack(spacing: 4) {
-                        Text("$").foregroundStyle(.secondary)
+                        Text("$").foregroundStyle(DesignSystem.Colors.secondaryText)
                         TextField("0", text: $priceText)
+                            .accessibilityLabel("Pays, in dollars")
                             .keyboardType(.decimalPad)
                             .focused($focusedField, equals: .price)
                     }
@@ -148,7 +142,7 @@ struct AddChoreSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Ideas")
                     .font(.caption.bold())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(unusedIdeas, id: \.self) { idea in
@@ -169,6 +163,8 @@ struct AddChoreSheet: View {
                     }
                 }
                 .scrollClipDisabled()
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Chore ideas")
             }
         }
     }
@@ -177,7 +173,7 @@ struct AddChoreSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
                 .font(.caption.bold())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DesignSystem.Colors.secondaryText)
             content()
                 .padding(14)
                 .background(DesignSystem.Colors.cardBackground)

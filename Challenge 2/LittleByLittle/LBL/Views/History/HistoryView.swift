@@ -73,7 +73,7 @@ struct HistoryView: View {
                         .foregroundStyle(isExpanded ? .white : DesignSystem.Colors.navyText)
                     Spacer()
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .foregroundStyle(isExpanded ? .white.opacity(0.8) : .secondary)
+                        .foregroundStyle(isExpanded ? .white : DesignSystem.Colors.secondaryText)
                 }
                 .padding(16)
             }
@@ -90,7 +90,7 @@ struct HistoryView: View {
                 .padding(.bottom, 16)
             }
         }
-        .background(isExpanded ? DesignSystem.Colors.primaryBlue : DesignSystem.Colors.cardBackground)
+        .background(isExpanded ? DesignSystem.Colors.blueFill : DesignSystem.Colors.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: DesignSystem.Metrics.cornerRadius))
         .overlay(
             RoundedRectangle(cornerRadius: DesignSystem.Metrics.cornerRadius)
@@ -107,12 +107,12 @@ struct HistoryView: View {
                     .foregroundStyle(.white)
                 Text("Completed \(completion.approvedAt.formatted(.dateTime.month(.abbreviated).day()))")
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.white.opacity(0.9))
             }
             Spacer()
             Text(CurrencyFormatter.string(from: completion.value))
                 .font(.subheadline.bold())
-                .foregroundStyle(DesignSystem.Colors.accentYellow)
+                .foregroundStyle(.white)
         }
         .contentShape(Rectangle())
     }

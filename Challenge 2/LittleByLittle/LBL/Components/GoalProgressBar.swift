@@ -36,7 +36,7 @@ struct GoalProgressBar: View {
                 Text(priceText)
             }
             .font(.caption)
-            .foregroundStyle(DesignSystem.Colors.navyText.opacity(0.6))
+            .foregroundStyle(DesignSystem.Colors.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(savedText) saved of \(priceText) goal, \(Int(goal.progress * 100)) percent")

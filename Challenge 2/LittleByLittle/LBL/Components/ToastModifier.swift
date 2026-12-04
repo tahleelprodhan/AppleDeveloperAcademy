@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The dark pill message ("Photo uploaded", "Chore sent back") that appears over the
-/// screen and disappears on its own after a couple of seconds.
+/// screen. It stays 4 seconds (10 with VoiceOver on), VoiceOver reads it out, and tapping
+/// it closes it sooner.
 struct ToastModifier: ViewModifier {
     @Binding var isPresented: Bool
     let message: String
@@ -18,8 +19,13 @@ struct ToastModifier: ViewModifier {
                     .clipShape(Capsule())
                     .padding(.bottom, 24)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .onTapGesture { withAnimation { isPresented = false } }
+                    .accessibilityAddTraits(.isStaticText)
                     .task {
-                        try? await Task.sleep(for: .seconds(2))
+                        UIAccessibility.post(notification: .announcement, argument: message)
+                        let seconds = UIAccessibility.isVoiceOverRunning ? 10.0 : 4.0
+                        try? await Task.sleep(for: .seconds(seconds))
+                        guard !Task.isCancelled else { return }
                         withAnimation { isPresented = false }
                     }
             }

@@ -16,36 +16,39 @@ struct ChangePINView: View {
     private let skipsCurrent = !PINStore.isSet
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        ScrollingScreen {
+            VStack(spacing: 24) {
+                Spacer()
 
-            stepDots
+                stepDots
 
-            VStack(spacing: 8) {
-                Text(title)
-                    .font(DesignSystem.Typography.headline(24))
-                    .foregroundStyle(DesignSystem.Colors.navyText)
-                Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                VStack(spacing: 8) {
+                    Text(title)
+                        .font(DesignSystem.Typography.headline(24))
+                        .foregroundStyle(DesignSystem.Colors.navyText)
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(DesignSystem.Colors.secondaryText)
+                        .multilineTextAlignment(.center)
+                }
+                .contentTransition(.opacity)
+                .animation(.easeInOut(duration: 0.2), value: stage)
+
+                PINEntryView(
+                    verify: verify,
+                    onSuccess: advance,
+                    resetKey: stage.rawValue,
+                    limitsAttempts: stage == .current,
+                    wrongPINMessage: nil
+                )
+
+                PINMessage(text: message)
+
+                Spacer()
+                Spacer()
             }
-            .contentTransition(.opacity)
-            .animation(.easeInOut(duration: 0.2), value: stage)
-
-            PINEntryView(
-                verify: verify,
-                onSuccess: advance,
-                resetKey: stage.rawValue,
-                limitsAttempts: stage == .current
-            )
-
-            PINMessage(text: message)
-
-            Spacer()
-            Spacer()
+            .padding(DesignSystem.Metrics.screenPadding)
         }
-        .padding(DesignSystem.Metrics.screenPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(DesignSystem.Colors.background.ignoresSafeArea())
         .navigationTitle("Change PIN")

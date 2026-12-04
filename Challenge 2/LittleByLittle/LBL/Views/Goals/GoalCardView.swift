@@ -19,7 +19,7 @@ struct GoalCardView: View {
                 RoundedRectangle(cornerRadius: DesignSystem.Metrics.cornerRadius)
                     .fill(
                         LinearGradient(
-                            colors: [DesignSystem.Colors.primaryBlue, DesignSystem.Colors.primaryBlue.opacity(0.78)],
+                            colors: [DesignSystem.Colors.blueFill, DesignSystem.Colors.blueFill.opacity(0.78)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -38,8 +38,10 @@ struct GoalCardView: View {
                     .frame(width: 16, height: 16)
                     .overlay(Circle().stroke(.white, lineWidth: 2))
                     .padding(10)
-                    .accessibilityLabel("A chore is waiting for review")
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(hasPendingReview ? "\(goal.name). A chore is waiting for review." : goal.name)
+        .accessibilityAddTraits(.isImage)
     }
 }

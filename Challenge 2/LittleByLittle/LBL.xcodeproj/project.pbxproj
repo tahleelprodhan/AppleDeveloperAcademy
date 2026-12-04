@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8DF287EBA3CECE7A902D6AC1 /* LBLAccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08866030E3A72CB3BE8015D7 /* LBLAccessibilityAuditTests.swift */; };
 		ADECCB8F6352BF4B6BD47C24 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 704482490F6F983DDDED1D5A /* PrivacyInfo.xcprivacy */; };
 		01D86DA71E699F2234AB0992 /* GoalProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219C3CC4860488D3CAB94A94 /* GoalProgressBar.swift */; };
 		076E8097E4A562B81F2B6865 /* ChooseMethodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */; };
@@ -59,6 +60,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		AC4137D6561867C909B6153D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 95C1BFAB26CCF0D6D5FD9DF6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4F2CD79EA56D2C491B80074;
+			remoteInfo = LBL;
+		};
 		47A7A91D7A3F7626FDAFC96A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 95C1BFAB26CCF0D6D5FD9DF6 /* Project object */;
@@ -69,6 +77,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		08866030E3A72CB3BE8015D7 /* LBLAccessibilityAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LBLAccessibilityAuditTests.swift; sourceTree = "<group>"; };
+		0B45948BAA08FD8370E1D802 /* LBLUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LBLUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		704482490F6F983DDDED1D5A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0201398BA2C4162C994EE2D0 /* LBLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LBLTests.swift; sourceTree = "<group>"; };
 		03FD779E37D06B4257CA2B1B /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
@@ -124,6 +134,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		978A6A543C543768FBC1837C /* LBLUITests */ = {
+			isa = PBXGroup;
+			children = (
+				08866030E3A72CB3BE8015D7 /* LBLAccessibilityAuditTests.swift */,
+			);
+			path = LBLUITests;
+			sourceTree = "<group>";
+		};
 		072A23E0A62B9FC248798DE0 /* Models */ = {
 			isa = PBXGroup;
 			children = (
@@ -297,6 +315,7 @@
 			children = (
 				E2306A8BF15011CBDB65ED0E /* Little By Little.app */,
 				5003CAC3C7B40C935FC03A6F /* LBLTests.xctest */,
+				0B45948BAA08FD8370E1D802 /* LBLUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -306,6 +325,7 @@
 			children = (
 				73E865D58984253DCBAF4C86 /* LBL */,
 				86B895B920EB992C174FAFD3 /* LBLTests */,
+				978A6A543C543768FBC1837C /* LBLUITests */,
 				903967D27DF08F5B6D7E4FA6 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -313,6 +333,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		42610E7483AB53DBF42D09DD /* LBLUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B5EE317A0663B06ACD74E2DA /* Build configuration list for PBXNativeTarget "LBLUITests" */;
+			buildPhases = (
+				CCA3A870107B6042893E37FB /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA0C791CE1B9B89F6C68CD90 /* PBXTargetDependency */,
+			);
+			name = LBLUITests;
+			packageProductDependencies = (
+			);
+			productName = LBLUITests;
+			productReference = 0B45948BAA08FD8370E1D802 /* LBLUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		4604BD0DEC265517C4D91453 /* LBLTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 71CFE1AF9FC04FFDE6681E41 /* Build configuration list for PBXNativeTarget "LBLTests" */;
@@ -361,6 +399,10 @@
 					4604BD0DEC265517C4D91453 = {
 						ProvisioningStyle = Automatic;
 					};
+					42610E7483AB53DBF42D09DD = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = A4F2CD79EA56D2C491B80074;
+					};
 					A4F2CD79EA56D2C491B80074 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -382,6 +424,7 @@
 			targets = (
 				A4F2CD79EA56D2C491B80074 /* LBL */,
 				4604BD0DEC265517C4D91453 /* LBLTests */,
+				42610E7483AB53DBF42D09DD /* LBLUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -400,6 +443,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		CCA3A870107B6042893E37FB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8DF287EBA3CECE7A902D6AC1 /* LBLAccessibilityAuditTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6DDC75BE703FA667D39465D7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -463,6 +514,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		AA0C791CE1B9B89F6C68CD90 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4F2CD79EA56D2C491B80074 /* LBL */;
+			targetProxy = AC4137D6561867C909B6153D /* PBXContainerItemProxy */;
+		};
 		B635C72E9CC14919A2EEC764 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = A4F2CD79EA56D2C491B80074 /* LBL */;
@@ -471,6 +527,40 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		5B6BA4EF9F3CF88E47859E45 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lbl.app.LBLUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = LBL;
+			};
+			name = Debug;
+		};
+		4479A491115CD2D61FD517DF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lbl.app.LBLUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = LBL;
+			};
+			name = Release;
+		};
 		1D7D2504C5DA023FB6A756ED /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -679,6 +769,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		B5EE317A0663B06ACD74E2DA /* Build configuration list for PBXNativeTarget "LBLUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5B6BA4EF9F3CF88E47859E45 /* Debug */,
+				4479A491115CD2D61FD517DF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		000D4796199B918B3B991615 /* Build configuration list for PBXProject "LBL" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

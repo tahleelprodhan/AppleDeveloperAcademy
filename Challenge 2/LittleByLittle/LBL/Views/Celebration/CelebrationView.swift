@@ -10,7 +10,7 @@ struct CelebrationView: View {
 
     var body: some View {
         ZStack {
-            DesignSystem.Colors.primaryBlue.ignoresSafeArea()
+            DesignSystem.Colors.blueFill.ignoresSafeArea()
 
             if !reduceMotion {
                 ConfettiView()
@@ -35,7 +35,7 @@ struct CelebrationView: View {
                         .foregroundStyle(.white)
                     Text("You saved \(CurrencyFormatter.string(from: goal.price)) for your \(goal.name).")
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.9))
+                        .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                 }
 

@@ -10,13 +10,13 @@ struct PrimaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(.headline)
-                .foregroundStyle(DesignSystem.Colors.onAccent)
-                .frame(maxWidth: .infinity)
-                .frame(height: DesignSystem.Metrics.buttonHeight)
+                .foregroundStyle(isEnabled ? DesignSystem.Colors.onAccent : DesignSystem.Colors.disabledText)
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: DesignSystem.Metrics.buttonHeight)
         }
-        .background(DesignSystem.Colors.accentYellow)
+        .background(isEnabled ? DesignSystem.Colors.accentYellow : DesignSystem.Colors.disabledFill)
         .clipShape(Capsule())
-        .opacity(isEnabled ? 1 : 0.4)
         .disabled(!isEnabled)
         .accessibilityAddTraits(.isButton)
     }
@@ -32,8 +32,9 @@ struct DestructiveButton: View {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(DesignSystem.Colors.dangerRed)
-                .frame(maxWidth: .infinity)
-                .frame(height: DesignSystem.Metrics.buttonHeight)
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: DesignSystem.Metrics.buttonHeight)
         }
         .overlay(
             Capsule().stroke(DesignSystem.Colors.dangerRed, lineWidth: 2)
@@ -51,10 +52,11 @@ struct DestructiveFilledButton: View {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: DesignSystem.Metrics.buttonHeight)
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: DesignSystem.Metrics.buttonHeight)
         }
-        .background(DesignSystem.Colors.dangerRed)
+        .background(DesignSystem.Colors.dangerFill)
         .clipShape(Capsule())
     }
 }

@@ -14,6 +14,9 @@ struct PINEntryView: View {
     /// Locks entry for 30 seconds after 5 wrong tries. Turned off while choosing a new PIN,
     /// where a mismatch is a typo, not someone guessing.
     var limitsAttempts: Bool = true
+    /// Shown under the boxes after a wrong PIN, so it isn't only the shake that says so.
+    /// Screens that explain mistakes themselves (setting or changing the PIN) pass nil.
+    var wrongPINMessage: String? = "That PIN isn't right. Try again."
 
     @State private var digits: [String] = ["", "", "", ""]
     @State private var shakeTrigger: CGFloat = 0
@@ -24,6 +27,7 @@ struct PINEntryView: View {
     /// step (the current PIN got saved as the "new" one, or the confirm step passed by
     /// itself). Cleared as soon as the parent starts typing again.
     @State private var justSubmitted = false
+    @State private var showsWrongMessage = false
     @FocusState private var isFocused: Bool
 
     private var isLocked: Bool { lockedUntil != nil }
@@ -50,6 +54,12 @@ struct PINEntryView: View {
                         .foregroundStyle(DesignSystem.Colors.dangerRed)
                 }
                 .transition(.opacity)
+            } else if showsWrongMessage, let wrongPINMessage {
+                Text(wrongPINMessage)
+                    .font(.footnote.bold())
+                    .foregroundStyle(DesignSystem.Colors.dangerRed)
+                    .multilineTextAlignment(.center)
+                    .transition(.opacity)
             }
         }
         .onAppear { isFocused = true }
@@ -63,6 +73,7 @@ struct PINEntryView: View {
         .onChange(of: resetKey) {
             digits = ["", "", "", ""]
             wrongAttempts = 0
+            showsWrongMessage = false
             isFocused = true
         }
     }
@@ -95,6 +106,7 @@ struct PINEntryView: View {
         if justSubmitted {
             guard capped.count < 4 else { return }
             justSubmitted = false
+            showsWrongMessage = false
         }
         digits = capped.map(String.init) + Array(repeating: "", count: 4 - capped.count)
         if capped.count == 4 {
@@ -109,6 +121,10 @@ struct PINEntryView: View {
             onSuccess()
         } else {
             wrongAttempts += 1
+            showsWrongMessage = true
+            if let wrongPINMessage {
+                UIAccessibility.post(notification: .announcement, argument: wrongPINMessage)
+            }
             withAnimation(.default) { shakeTrigger += 1 }
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             digits = ["", "", "", ""]

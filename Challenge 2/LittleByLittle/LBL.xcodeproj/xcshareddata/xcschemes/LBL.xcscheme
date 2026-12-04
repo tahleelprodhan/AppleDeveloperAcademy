@@ -63,6 +63,17 @@
                ReferencedContainer = "container:LBL.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "42610E7483AB53DBF42D09DD"
+               BuildableName = "LBLUITests.xctest"
+               BlueprintName = "LBLUITests"
+               ReferencedContainer = "container:LBL.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

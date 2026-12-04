@@ -106,7 +106,7 @@ struct ChoresListView: View {
                 Spacer()
                 Image(systemName: "lock.fill")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
             .font(.subheadline.bold())
             .foregroundStyle(DesignSystem.Colors.primaryBlue)
@@ -142,14 +142,15 @@ struct ChoreRow: View {
                     .font(.subheadline.bold())
                 statusIcon
             }
-            if chore.status == .sentBack, let note = chore.parentNote {
-                Text("Parent note: \(note)")
+            if chore.status == .sentBack {
+                // Said in words too, not only with the red border.
+                Text(chore.parentNote.map { "Parent note: \($0)" } ?? "Sent back. Try again.")
                     .font(.caption)
                     .foregroundStyle(DesignSystem.Colors.dangerRed)
             } else if chore.status == .waitingForParent {
                 Text("Waiting for parent")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
         }
         .cardStyle(borderColor: borderColor)
@@ -163,9 +164,9 @@ struct ChoreRow: View {
         case .approved:
             Image(systemName: "checkmark.circle.fill").foregroundStyle(DesignSystem.Colors.successGreen)
         case .todo:
-            Image(systemName: "circle").foregroundStyle(.secondary)
+            Image(systemName: "circle").foregroundStyle(DesignSystem.Colors.secondaryText)
         case .waitingForParent:
-            Image(systemName: "clock.fill").foregroundStyle(DesignSystem.Colors.accentYellow)
+            Image(systemName: "clock.circle.fill").foregroundStyle(DesignSystem.Colors.onAccent, DesignSystem.Colors.accentYellow)
         case .sentBack:
             Image(systemName: "xmark.circle.fill").foregroundStyle(DesignSystem.Colors.dangerRed)
         }
