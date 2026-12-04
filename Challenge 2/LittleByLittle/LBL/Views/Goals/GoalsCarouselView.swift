@@ -19,19 +19,21 @@ struct GoalsCarouselView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HomeHeader(title: "Goals", onHistory: { showingHistory = true }, onSettings: { showingSettings = true })
+        ScrollingScreen {
+            VStack(spacing: 0) {
+                HomeHeader(title: "Goals", onHistory: { showingHistory = true }, onSettings: { showingSettings = true })
 
-            if let goal = currentGoal {
-                showcase(for: goal)
-                    .frame(maxHeight: .infinity)
-                details(for: goal)
-                    .padding(.horizontal, DesignSystem.Metrics.screenPadding)
+                if let goal = currentGoal {
+                    showcase(for: goal)
+                        .frame(maxHeight: .infinity)
+                    details(for: goal)
+                        .padding(.horizontal, DesignSystem.Metrics.screenPadding)
+                }
+
+                shelf
+                    .padding(.top, 18)
+                    .padding(.bottom, 8)
             }
-
-            shelf
-                .padding(.top, 18)
-                .padding(.bottom, 8)
         }
         .background(HomeBackground())
         .toolbar(.hidden, for: .navigationBar)
@@ -102,8 +104,8 @@ struct GoalsCarouselView: View {
                 Text(goal.name)
                     .font(DesignSystem.Typography.headline(30))
                     .foregroundStyle(DesignSystem.Colors.navyText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 if goal.completedAt != nil {
                     Label("Goal reached!", systemImage: "star.fill")
                         .font(.subheadline.bold())
@@ -111,7 +113,7 @@ struct GoalsCarouselView: View {
                 } else {
                     Text("\(CurrencyFormatter.string(from: remaining)) to go")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DesignSystem.Colors.secondaryText)
                 }
             }
 
@@ -123,6 +125,8 @@ struct GoalsCarouselView: View {
                           systemImage: "clock.fill")
                         .font(.footnote.bold())
                         .foregroundStyle(DesignSystem.Colors.navyText)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
                         .background(DesignSystem.Colors.accentYellow.opacity(0.35), in: Capsule())
@@ -163,6 +167,8 @@ struct GoalsCarouselView: View {
 private struct GoalChip: View {
     let goal: Goal
     let isSelected: Bool
+    /// Grows with the text size, so long names aren't cut off.
+    @ScaledMetric(relativeTo: .caption) private var labelWidth: CGFloat = 76
 
     var body: some View {
         VStack(spacing: 6) {
@@ -181,19 +187,31 @@ private struct GoalChip: View {
                     .rotationEffect(.degrees(-90))
             }
             .frame(width: 62, height: 62)
+            .overlay(alignment: .bottomTrailing) {
+                // A finished goal gets a check, not just a green ring.
+                if goal.completedAt != nil {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(.white, DesignSystem.Colors.successGreen)
+                        .background(Circle().fill(DesignSystem.Colors.cardBackground).padding(1))
+                }
+            }
             .padding(3)
+            // The selected goal gets a dark outer ring and a bold name, so it stands out
+            // without relying on color (the old yellow ring was hard to see on the light background).
             .overlay(
-                Circle().stroke(isSelected ? DesignSystem.Colors.accentYellow : .clear, lineWidth: 3)
+                Circle().stroke(isSelected ? DesignSystem.Colors.navyText : .clear, lineWidth: 2.5)
             )
 
             Text(goal.name)
-                .font(.caption.bold())
-                .foregroundStyle(isSelected ? DesignSystem.Colors.navyText : .secondary)
-                .lineLimit(1)
-                .frame(width: 76)
+                .font(isSelected ? .caption.bold() : .caption)
+                .foregroundStyle(isSelected ? DesignSystem.Colors.navyText : DesignSystem.Colors.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: labelWidth)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(goal.name), \(Int(goal.progress * 100)) percent saved")
+        .accessibilityLabel(goal.completedAt != nil ? "\(goal.name), goal reached" : "\(goal.name), \(Int(goal.progress * 100)) percent saved")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -214,7 +232,7 @@ private struct NewGoalChip: View {
 
             Text("New goal")
                 .font(.caption.bold())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DesignSystem.Colors.secondaryText)
                 .frame(width: 76)
         }
         .accessibilityElement(children: .ignore)

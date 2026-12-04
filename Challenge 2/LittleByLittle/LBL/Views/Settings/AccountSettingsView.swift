@@ -46,12 +46,19 @@ struct AccountSettingsView: View {
                     }
                 }
 
-                TextField("Name (optional)", text: $name)
-                    .textContentType(.name)
-                TextField("Email (optional)", text: $email)
-                    .textContentType(.emailAddress)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
+                // Labels stay visible after typing; the grey hint alone would disappear.
+                LabeledContent("Name") {
+                    TextField("Name", text: $name, prompt: Text("Optional"))
+                        .textContentType(.name)
+                        .multilineTextAlignment(.trailing)
+                }
+                LabeledContent("Email") {
+                    TextField("Email", text: $email, prompt: Text("Optional"))
+                        .textContentType(.emailAddress)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .multilineTextAlignment(.trailing)
+                }
             }
 
             Section {
@@ -60,21 +67,29 @@ struct AccountSettingsView: View {
 
             Section {
                 Button("Delete all data", role: .destructive) { showingDeletePIN = true }
+                    .foregroundStyle(DesignSystem.Colors.dangerRed)
             } footer: {
                 Text("Permanently removes your account, every goal, chore, and the approval history from this device.")
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
 
-            Section("About") {
+            Section {
                 NavigationLink("3D model credits") { ModelCreditsView() }
+            } header: {
+                Text("About")
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
 
             #if DEBUG
             Section {
                 Button("Reset app", role: .destructive, action: wipeEverything)
+                    .foregroundStyle(DesignSystem.Colors.dangerRed)
             } header: {
                 Text("Debug")
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             } footer: {
                 Text("DEBUG builds only — lets us re-test onboarding without reinstalling.")
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
             #endif
         }
@@ -155,13 +170,13 @@ private struct ModelCreditsView: View {
                         Text(item.name).font(.headline)
                         Text("by \(item.author ?? "Unknown") · \(item.license ?? "")")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(DesignSystem.Colors.secondaryText)
                         if let source = item.source {
                             // Plain text, not a link: apps in the Kids category can't send people
                             // to the web without a parental gate.
                             Text(source)
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(DesignSystem.Colors.secondaryText)
                                 .textSelection(.enabled)
                         }
                     }
@@ -169,6 +184,7 @@ private struct ModelCreditsView: View {
                 }
             } footer: {
                 Text("Models were converted, recoloured and resized for this app.")
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
         }
         .navigationTitle("3D model credits")
@@ -183,18 +199,20 @@ private struct DeleteDataPINSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-            Text("Enter your PIN to continue")
-                .font(DesignSystem.Typography.headline(22))
-                .foregroundStyle(DesignSystem.Colors.navyText)
-            PINEntryView(verify: PINStore.verify, onSuccess: onVerified)
-            Spacer()
-            Button("Cancel") { dismiss() }
-                .font(.subheadline.bold())
-                .foregroundStyle(DesignSystem.Colors.primaryBlue)
+        ScrollingScreen {
+            VStack(spacing: 24) {
+                Spacer()
+                Text("Enter your PIN to continue")
+                    .font(DesignSystem.Typography.headline(22))
+                    .foregroundStyle(DesignSystem.Colors.navyText)
+                PINEntryView(verify: PINStore.verify, onSuccess: onVerified)
+                Spacer()
+                Button { dismiss() } label: { Text("Cancel").frame(minWidth: 88, minHeight: DesignSystem.Metrics.minTapTarget).contentShape(Rectangle()) }
+                    .font(.subheadline.bold())
+                    .foregroundStyle(DesignSystem.Colors.primaryBlue)
+            }
+            .padding(DesignSystem.Metrics.screenPadding)
         }
-        .padding(DesignSystem.Metrics.screenPadding)
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
     }

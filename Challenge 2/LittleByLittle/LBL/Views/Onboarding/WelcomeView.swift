@@ -13,35 +13,37 @@ struct WelcomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 0) {
-            HomeHeader(title: "Little by Little", onHistory: { showingHistory = true }, onSettings: { showingSettings = true })
+        ScrollingScreen {
+            VStack(spacing: 0) {
+                HomeHeader(title: "Little by Little", onHistory: { showingHistory = true }, onSettings: { showingSettings = true })
 
-            Spacer(minLength: 16)
+                Spacer(minLength: 16)
 
-            VStack(spacing: 8) {
-                Text("What are you\nsaving for?")
-                    .font(DesignSystem.Typography.headline(36))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(DesignSystem.Colors.navyText)
-                Text("Open the box to choose your goal.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, DesignSystem.Metrics.screenPadding)
-
-            GoalStageView(
-                subject: .box,
-                isOpen: boxIsOpen,
-                accessibilityLabel: "Cardboard box. Opens to choose a goal.",
-                isActive: !(showingCreateGoal || showingSettings || showingHistory),
-                onTap: openBox
-            )
-            .frame(height: 340)
-
-            PrimaryButton(title: "Choose a goal", action: openBox)
+                VStack(spacing: 8) {
+                    Text("What are you\nsaving for?")
+                        .font(DesignSystem.Typography.headline(36))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(DesignSystem.Colors.navyText)
+                    Text("Open the box to choose your goal.")
+                        .font(.subheadline)
+                        .foregroundStyle(DesignSystem.Colors.secondaryText)
+                }
                 .padding(.horizontal, DesignSystem.Metrics.screenPadding)
 
-            Spacer(minLength: 24)
+                GoalStageView(
+                    subject: .box,
+                    isOpen: boxIsOpen,
+                    accessibilityLabel: "Cardboard box. Opens to choose a goal.",
+                    isActive: !(showingCreateGoal || showingSettings || showingHistory),
+                    onTap: openBox
+                )
+                .frame(height: 340)
+
+                PrimaryButton(title: "Choose a goal", action: openBox)
+                    .padding(.horizontal, DesignSystem.Metrics.screenPadding)
+
+                Spacer(minLength: 24)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(HomeBackground())

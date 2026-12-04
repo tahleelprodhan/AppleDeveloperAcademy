@@ -15,45 +15,48 @@ struct ChooseMethodSheet: View {
     @State private var showingCamera = false
 
     var body: some View {
-        VStack(spacing: 24) {
-            Image(systemName: "lock.fill")
-                .font(.title2)
-                .foregroundStyle(DesignSystem.Colors.onAccent)
-                .frame(width: 56, height: 56)
-                .background(Circle().fill(DesignSystem.Colors.accentYellow))
+        ScrollingScreen {
+            VStack(spacing: 24) {
+                Image(systemName: "lock.fill")
+                    .font(.title2)
+                    .foregroundStyle(DesignSystem.Colors.onAccent)
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(DesignSystem.Colors.accentYellow))
+                    .accessibilityHidden(true) // decorative
 
-            VStack(spacing: 4) {
-                Text("Get it approved")
-                    .font(DesignSystem.Typography.headline(24))
-                    .foregroundStyle(DesignSystem.Colors.navyText)
-                Text("Choose how a parent will check your chore")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                VStack(spacing: 4) {
+                    Text("Get it approved")
+                        .font(DesignSystem.Typography.headline(24))
+                        .foregroundStyle(DesignSystem.Colors.navyText)
+                    Text("Choose how a parent will check your chore")
+                        .font(.subheadline)
+                        .foregroundStyle(DesignSystem.Colors.secondaryText)
+                        .multilineTextAlignment(.center)
+                }
+
+                ChoreSummaryCard(chore: chore, caption: "Chore completed")
+
+                VStack(spacing: 12) {
+                    methodButton(
+                        icon: "person.fill",
+                        title: "In person",
+                        subtitle: "A parent is here to enter their code"
+                    ) { showingInPerson = true }
+
+                    methodButton(
+                        icon: "camera.fill",
+                        title: "Send a photo",
+                        subtitle: "A parent is away. Take a picture."
+                    ) { showingCamera = true }
+                }
+
+                Button { dismiss() } label: { Text("Cancel").frame(minWidth: 88, minHeight: DesignSystem.Metrics.minTapTarget).contentShape(Rectangle()) }
+                    .font(.subheadline.bold())
+                    .foregroundStyle(DesignSystem.Colors.primaryBlue)
+                    .frame(minHeight: DesignSystem.Metrics.minTapTarget)
             }
-
-            ChoreSummaryCard(chore: chore, caption: "Chore completed")
-
-            VStack(spacing: 12) {
-                methodButton(
-                    icon: "person.fill",
-                    title: "In person",
-                    subtitle: "A parent is here to enter their code"
-                ) { showingInPerson = true }
-
-                methodButton(
-                    icon: "camera.fill",
-                    title: "Send a photo",
-                    subtitle: "A parent is away. Take a picture."
-                ) { showingCamera = true }
-            }
-
-            Button("Cancel") { dismiss() }
-                .font(.subheadline.bold())
-                .foregroundStyle(DesignSystem.Colors.primaryBlue)
-                .frame(minHeight: DesignSystem.Metrics.minTapTarget)
+            .padding(DesignSystem.Metrics.screenPadding)
         }
-        .padding(DesignSystem.Metrics.screenPadding)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showingInPerson) {
@@ -77,7 +80,7 @@ struct ChooseMethodSheet: View {
                         .foregroundStyle(DesignSystem.Colors.navyText)
                     Text(subtitle)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DesignSystem.Colors.secondaryText)
                 }
                 Spacer()
             }
@@ -100,7 +103,7 @@ struct ChoreSummaryCard: View {
                     .foregroundStyle(DesignSystem.Colors.navyText)
                 Text(caption)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
             Spacer()
             Text(CurrencyFormatter.string(from: chore.value))

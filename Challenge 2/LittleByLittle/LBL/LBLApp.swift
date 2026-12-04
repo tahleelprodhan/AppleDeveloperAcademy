@@ -17,6 +17,9 @@ struct LBLApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // Toolbar buttons like Cancel and Done use this. iOS's default blue is only
+                // about 3.7:1 on the app's light-blue background.
+                .tint(DesignSystem.Colors.primaryBlue)
         }
         .modelContainer(modelContainer)
     }
@@ -24,11 +27,11 @@ struct LBLApp: App {
 
 #if DEBUG
 /// Debug-only shortcut to try the app without onboarding. In Xcode, go to Product > Scheme >
-/// Edit Scheme > Run > Arguments and add `-LBLDemo goals` (sample goals) or `-LBLDemo empty`
-/// (the cardboard-box home). It uses throwaway data, so your real data is untouched. If no
+/// Edit Scheme > Run > Arguments and add `-LBLDemo goals` (sample goals), `-LBLDemo empty`
+/// (the cardboard-box home) or `-LBLDemo onboarding` (PIN setup). It uses throwaway data, so your real data is untouched. If no
 /// PIN was ever set on this device, the demo PIN is 1234.
 enum DemoMode: String {
-    case goals, empty
+    case goals, empty, onboarding
 
     static var current: DemoMode? {
         UserDefaults.standard.string(forKey: "LBLDemo").flatMap(DemoMode.init(rawValue:))
@@ -54,6 +57,8 @@ enum DemoMode: String {
             }
         case .empty:
             context.insert(ParentAccount(name: "Jordan Parker", email: "jordan@example.com"))
+        case .onboarding:
+            break // no parent yet, so the app starts at "Create a parent PIN"
         }
         return container
     }

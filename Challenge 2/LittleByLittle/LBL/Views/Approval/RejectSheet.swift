@@ -24,13 +24,13 @@ struct RejectSheet: View {
                     .foregroundStyle(DesignSystem.Colors.navyText)
                 Text("\(chore.title) wasn't done properly")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Note for your child")
                     .font(.caption.bold())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
                 TextField("Optional: what needs fixing?", text: $note, axis: .vertical)
                     .padding(14)
                     .background(DesignSystem.Colors.cardBackground)
@@ -40,14 +40,14 @@ struct RejectSheet: View {
 
             Text("This chore goes back to your child's list.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DesignSystem.Colors.secondaryText)
 
             DestructiveFilledButton(title: "Reject chore") {
                 ChoreRules.reject(chore, note: note)
                 onRejected()
             }
 
-            Button("Cancel") { dismiss() }
+            Button { dismiss() } label: { Text("Cancel").frame(minWidth: 88, minHeight: DesignSystem.Metrics.minTapTarget).contentShape(Rectangle()) }
                 .font(.subheadline.bold())
                 .foregroundStyle(DesignSystem.Colors.primaryBlue)
                 .frame(minHeight: DesignSystem.Metrics.minTapTarget)

@@ -17,7 +17,7 @@ struct ChoreCompletionsSheet: View {
                     } else {
                         Text(completions.count == 1 ? "Done once" : "Done \(completions.count) times")
                             .font(.subheadline.bold())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(DesignSystem.Colors.secondaryText)
                         ForEach(completions) { completion in
                             CompletionCard(completion: completion)
                         }
@@ -102,7 +102,7 @@ struct CompletionCard: View {
             } else if !completion.wasApprovedInPerson {
                 Text("Photos are kept for \(ChoreRules.photoKeepDays) days.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
         }
         .cardStyle()

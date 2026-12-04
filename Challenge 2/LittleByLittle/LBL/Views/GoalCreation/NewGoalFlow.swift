@@ -144,7 +144,7 @@ struct StepHeader: View {
             if let subtitle {
                 Text(subtitle)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -207,7 +207,8 @@ struct PickGoalItemView: View {
                 Text(title)
                     .font(.subheadline.bold())
                     .foregroundStyle(DesignSystem.Colors.navyText)
-                    .lineLimit(1)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, 18)
             .padding(.horizontal, 12)
@@ -259,8 +260,9 @@ struct GoalDetailsView: View {
                     }
                     field("Price") {
                         HStack(spacing: 4) {
-                            Text("$").foregroundStyle(.secondary)
+                            Text("$").foregroundStyle(DesignSystem.Colors.secondaryText)
                             TextField("0", text: $draft.priceText)
+                                .accessibilityLabel("Price, in dollars")
                                 .keyboardType(.decimalPad)
                                 .focused($focusedField, equals: .price)
                         }
@@ -315,7 +317,7 @@ struct GoalDetailsView: View {
                 } else {
                     Label("Drag to spin", systemImage: "hand.draw")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DesignSystem.Colors.secondaryText)
                 }
             }
         }
@@ -335,7 +337,7 @@ struct GoalDetailsView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.caption.bold())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DesignSystem.Colors.secondaryText)
             content()
                 .padding(14)
                 .background(DesignSystem.Colors.cardBackground)

@@ -25,7 +25,6 @@ struct ParentReviewView: View {
 
                 PINEntryView(verify: PINStore.verify, onSuccess: approve)
 
-                PrimaryButton(title: "Approve", isEnabled: false) {}
                 DestructiveButton(title: "Reject") { showingReject = true }
             }
             .padding(DesignSystem.Metrics.screenPadding)

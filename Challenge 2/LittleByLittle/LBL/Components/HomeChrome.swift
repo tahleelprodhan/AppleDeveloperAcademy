@@ -25,7 +25,7 @@ struct HomeHeader: View {
             Image(systemName: symbol)
                 .font(.title2)
                 .foregroundStyle(DesignSystem.Colors.primaryBlue)
-                .frame(width: DesignSystem.Metrics.minTapTarget, height: DesignSystem.Metrics.minTapTarget)
+                .frame(minWidth: DesignSystem.Metrics.minTapTarget, minHeight: DesignSystem.Metrics.minTapTarget)
         }
         .accessibilityLabel(label)
     }

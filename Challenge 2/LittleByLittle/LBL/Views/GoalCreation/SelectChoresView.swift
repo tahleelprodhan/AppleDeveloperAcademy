@@ -82,7 +82,7 @@ struct SelectChoresView: View {
                 if let goalPrice = price, goalPrice > 0 {
                     Text("Goal: \(CurrencyFormatter.string(from: goalPrice))")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DesignSystem.Colors.secondaryText)
                 }
             }
         }
@@ -127,7 +127,7 @@ struct SelectChoresView: View {
                 Spacer()
                 Text("Pays")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
             }
 
             ForEach($draft.chores) { $chore in
@@ -142,6 +142,7 @@ struct SelectChoresView: View {
     private var newChoreRow: some View {
         HStack(spacing: 8) {
             TextField("Chore name", text: $newChoreTitle)
+                .accessibilityLabel("New chore name")
                 .focused($focusedField, equals: .newTitle)
                 .submitLabel(.next)
                 .onSubmit { focusedField = .newPrice }
@@ -153,10 +154,11 @@ struct SelectChoresView: View {
             HStack(spacing: 2) {
                 Text("$")
                 TextField("0", text: $newChorePriceText)
+                    .accessibilityLabel("New chore pays, in dollars")
                     .keyboardType(.decimalPad)
                     .focused($focusedField, equals: .newPrice)
                     .multilineTextAlignment(.trailing)
-                    .frame(width: 48)
+                    .frame(minWidth: 48)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 14)
@@ -166,7 +168,7 @@ struct SelectChoresView: View {
 
             Button("Add", action: addChore)
                 .font(.subheadline.bold())
-                .foregroundStyle(newChoreTitle.trimmingCharacters(in: .whitespaces).isEmpty ? .secondary : DesignSystem.Colors.primaryBlue)
+                .foregroundStyle(newChoreTitle.trimmingCharacters(in: .whitespaces).isEmpty ? DesignSystem.Colors.secondaryText : DesignSystem.Colors.primaryBlue)
                 .disabled(newChoreTitle.trimmingCharacters(in: .whitespaces).isEmpty)
                 .frame(minWidth: DesignSystem.Metrics.minTapTarget, minHeight: DesignSystem.Metrics.minTapTarget)
         }
@@ -179,7 +181,7 @@ struct SelectChoresView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Ideas")
                     .font(.caption.bold())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(unusedSuggestions, id: \.self) { suggestion in
@@ -200,6 +202,8 @@ struct SelectChoresView: View {
                     }
                 }
                 .scrollClipDisabled()
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Chore ideas")
             }
         }
     }
@@ -207,6 +211,7 @@ struct SelectChoresView: View {
     private func choreRow(_ chore: Binding<ChoreDraft>) -> some View {
         HStack(spacing: 10) {
             TextField("Chore name", text: chore.title)
+                .accessibilityLabel("Chore name")
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
                 .background(DesignSystem.Colors.cardBackground)
@@ -216,9 +221,10 @@ struct SelectChoresView: View {
             HStack(spacing: 2) {
                 Text("$")
                 TextField("0", text: chore.priceText)
+                    .accessibilityLabel("\(chore.wrappedValue.title) pays, in dollars")
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
-                    .frame(width: 48)
+                    .frame(minWidth: 48)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 10)
