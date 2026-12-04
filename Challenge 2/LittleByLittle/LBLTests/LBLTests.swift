@@ -248,6 +248,20 @@ struct LBLTests {
         #expect(list[0].approvedAt > list[1].approvedAt)
     }
 
+    // MARK: Deleting chores
+
+    @Test func deletingAChoreKeepsWhatWasSaved() throws {
+        let goal = makeGoal(chores: [("Wash dishes", 10), ("Clean room", 20)])
+        let dishes = try chore("Wash dishes", in: goal)
+        ChoreRules.approve(dishes, in: context)
+
+        ChoreRules.delete(dishes, in: context)
+
+        #expect(goal.chores.map(\.title) == ["Clean room"])
+        #expect(goal.savedAmount == 10)
+        #expect(goal.completions.count == 1)
+    }
+
     // MARK: PIN hashing (no Keychain needed)
 
     @Test func pinHashIsDeterministicAndSalted() {

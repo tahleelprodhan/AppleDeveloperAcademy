@@ -1,16 +1,23 @@
 import SwiftUI
+import SwiftData
 
 /// A goal's chores screen: the goal banner, progress, and the list of chores. Tapping a
 /// to-do or sent-back chore starts getting it approved, a waiting one opens the parent
-/// review, and a done one shows when it was done and its photo. Parents can add chores
-/// here with their PIN.
+/// review, and a done one shows when it was done and its photo. Parents can add chores,
+/// and after "Edit" and their PIN, delete them.
 struct ChoresListView: View {
     let goal: Goal
+
+    @Environment(\.modelContext) private var modelContext
 
     @State private var choreForApproval: Chore?
     @State private var choreForReview: Chore?
     @State private var choreForDetails: Chore?
     @State private var showingAddChore = false
+    /// Editing (deleting chores) needs the PIN; it ends when the parent taps Done or leaves.
+    @State private var isEditing = false
+    @State private var showingEditPIN = false
+    @State private var choreToDelete: Chore?
     @State private var toastMessage: String?
     @State private var completedGoalForCelebration: Goal?
 
@@ -26,9 +33,30 @@ struct ChoresListView: View {
                         .foregroundStyle(DesignSystem.Colors.navyText)
 
                     ForEach(goal.choresSortedForDisplay) { chore in
-                        ChoreRow(chore: chore)
-                            .contentShape(Rectangle())
-                            .onTapGesture { handleTap(chore) }
+                        if isEditing {
+                            HStack(spacing: 4) {
+                                Button { choreToDelete = chore } label: {
+                                    Image(systemName: "minus.circle.fill")
+                                        .font(.title2)
+                                        .foregroundStyle(.white, DesignSystem.Colors.dangerRed)
+                                        .frame(minWidth: DesignSystem.Metrics.minTapTarget, minHeight: DesignSystem.Metrics.minTapTarget)
+                                }
+                                .accessibilityLabel("Delete \(chore.title)")
+                                ChoreRow(chore: chore)
+                            }
+                            .transition(.opacity)
+                        } else {
+                            ChoreRow(chore: chore)
+                                .contentShape(Rectangle())
+                                .onTapGesture { handleTap(chore) }
+                                .accessibilityAddTraits(.isButton)
+                        }
+                    }
+
+                    if isEditing && goal.chores.isEmpty {
+                        Text("No chores left. Add one so this goal can keep growing.")
+                            .font(.subheadline)
+                            .foregroundStyle(DesignSystem.Colors.secondaryText)
                     }
 
                     addChoreButton
@@ -39,6 +67,44 @@ struct ChoresListView: View {
         .background(DesignSystem.Colors.background.ignoresSafeArea())
         .navigationTitle(goal.name)
         .navigationBarTitleDisplayMode(.inline)
+        .animation(.easeInOut(duration: 0.2), value: isEditing)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                if isEditing {
+                    Button("Done") { isEditing = false }
+                        .bold()
+                } else {
+                    Button("Edit") { showingEditPIN = true }
+                        .accessibilityHint("Asks for the parent PIN")
+                }
+            }
+        }
+        .onDisappear { isEditing = false }
+        .sheet(isPresented: $showingEditPIN) {
+            ParentPINSheet(message: "Enter your PIN to edit the chores for \(goal.name).") {
+                showingEditPIN = false
+                isEditing = true
+            }
+        }
+        .confirmationDialog(
+            "Delete \(choreToDelete?.title ?? "this chore")?",
+            isPresented: Binding(get: { choreToDelete != nil }, set: { if !$0 { choreToDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete chore", role: .destructive) {
+                if let chore = choreToDelete {
+                    let title = chore.title
+                    withAnimation { ChoreRules.delete(chore, in: modelContext) }
+                    toastMessage = "\(title) deleted"
+                }
+                choreToDelete = nil
+            }
+            Button("Keep it", role: .cancel) { choreToDelete = nil }
+        } message: {
+            Text(choreToDelete?.status == .waitingForParent
+                 ? "Its photo waiting for review is deleted too. Money already saved stays saved."
+                 : "Money already saved from it stays saved.")
+        }
         .onAppear {
             ChoreRules.resetStaleApprovals(for: goal)
             ChoreRules.removeOldPhotos(for: goal)
@@ -77,7 +143,7 @@ struct ChoresListView: View {
             ChoreCompletionsSheet(chore: chore)
         }
         .sheet(isPresented: $showingAddChore) {
-            AddChoreSheet(goal: goal) { title in
+            AddChoreSheet(goal: goal, startsUnlocked: isEditing) { title in
                 toastMessage = "\(title) added"
             }
         }

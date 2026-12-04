@@ -136,6 +136,50 @@ struct PINEntryView: View {
     }
 }
 
+/// A small "Parents only" sheet that asks for the PIN before something only a parent
+/// should do, like editing the chore list.
+struct ParentPINSheet: View {
+    var message: String
+    var onVerified: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollingScreen {
+                VStack(spacing: 22) {
+                    Spacer()
+                    Image(systemName: "lock.fill")
+                        .font(.title2)
+                        .foregroundStyle(DesignSystem.Colors.onAccent)
+                        .frame(width: 56, height: 56)
+                        .background(Circle().fill(DesignSystem.Colors.accentYellow))
+                        .accessibilityHidden(true) // decorative
+                    VStack(spacing: 6) {
+                        Text("Parents only")
+                            .font(DesignSystem.Typography.headline(24))
+                            .foregroundStyle(DesignSystem.Colors.navyText)
+                        Text(message)
+                            .font(.subheadline)
+                            .foregroundStyle(DesignSystem.Colors.secondaryText)
+                            .multilineTextAlignment(.center)
+                    }
+                    PINEntryView(verify: PINStore.verify, onSuccess: onVerified)
+                    Spacer()
+                    Spacer()
+                }
+                .padding(DesignSystem.Metrics.screenPadding)
+            }
+            .background(DesignSystem.Colors.background.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
 /// A quick side-to-side wiggle for a wrong PIN. It's small, so unlike the confetti it
 /// still plays when Reduce Motion is on.
 private struct ShakeEffect: GeometryEffect {

@@ -82,6 +82,16 @@ final class LBLAccessibilityAuditTests: XCTestCase {
         app.typeText("1234")
         try audit("Add a chore: name and amount")
         tap(app.buttons["Cancel"])
+
+        tap(app.buttons["Edit"])
+        try audit("Edit chores: parent PIN")
+        app.typeText("1234")
+        tap(app.buttons["Delete Take out trash"])
+        // The "Delete …?" box is Apple's own confirmation dialog, so it isn't audited here.
+        tap(app.buttons["Delete chore"])
+        XCTAssertFalse(element(startingWith: "Take out trash,").waitForExistence(timeout: 2), "The chore row should be gone")
+        try audit("Edit chores")
+        tap(app.buttons["Done"])
     }
 
     // MARK: - Helpers
@@ -123,11 +133,11 @@ final class LBLAccessibilityAuditTests: XCTestCase {
         let label = element?.label ?? ""
         let type = element?.elementType
 
-        // Cancel, Back and Done in the top bar are Apple's own glass toolbar buttons. Their
+        // Cancel, Back, Done and Edit in the top bar are Apple's own glass toolbar buttons. Their
         // dark text on the light glass is far above 4.5:1; the audit misreads the see-through
         // glass. iOS also limits how big top-bar text gets and shows a large preview when the
         // button is held (Large Content Viewer).
-        if type == .button, ["Cancel", "Back", "Done"].contains(label),
+        if type == .button, ["Cancel", "Back", "Done", "Edit"].contains(label),
            issue.auditType == .contrast || issue.auditType == .dynamicType {
             return "Apple's toolbar button"
         }

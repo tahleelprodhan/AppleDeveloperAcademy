@@ -63,6 +63,13 @@ enum ChoreRules {
         chore.submittedAt = nil
     }
 
+    /// Deletes a chore from its goal. Money it already earned stays saved: History and the
+    /// saved total come from approval records, which are separate from the chore.
+    static func delete(_ chore: Chore, in context: ModelContext) {
+        chore.goal?.chores.removeAll { $0.id == chore.id }
+        context.delete(chore)
+    }
+
     /// Deletes the kept photos of approvals older than `photoKeepDays`. The approval itself
     /// stays in History. Called with resetStaleApprovals when the goal screens appear.
     static func removeOldPhotos(for goal: Goal, now: Date = .now) {

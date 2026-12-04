@@ -8,6 +8,13 @@ struct AddChoreSheet: View {
     /// Called after the chore is saved, with its name, so the caller can confirm it.
     var onAdded: (String) -> Void
 
+    /// Skips the PIN step, for when the parent already entered it (editing the chores).
+    init(goal: Goal, startsUnlocked: Bool = false, onAdded: @escaping (String) -> Void) {
+        self.goal = goal
+        self.onAdded = onAdded
+        _isUnlocked = State(initialValue: startsUnlocked)
+    }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
