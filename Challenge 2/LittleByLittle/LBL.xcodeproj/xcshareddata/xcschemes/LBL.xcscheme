@@ -64,12 +64,11 @@
             </BuildableReference>
          </TestableReference>
          <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
+            skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "42610E7483AB53DBF42D09DD"
-               BuildableName = "LBLUITests.xctest"
+               BuildableName = "LBLUITests"
                BlueprintName = "LBLUITests"
                ReferencedContainer = "container:LBL.xcodeproj">
             </BuildableReference>
