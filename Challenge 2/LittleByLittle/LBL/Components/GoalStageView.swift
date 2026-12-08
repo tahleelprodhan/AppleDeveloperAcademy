@@ -50,6 +50,7 @@ struct GoalStageView: View {
 
             if isVisible {
                 RealityView { content in
+                    StageScene.markEngineReady()
                     content.camera = .virtual
                     content.add(scene.root)
                     if !reduceMotion { scene.startIdleMotion() }
@@ -261,11 +262,39 @@ final class StageScene {
         await loadedModel(for: item)?.clone(recursive: true)
     }
 
+    // RealityKit sets itself up the first time a 3D view is created. A crash report showed
+    // RealityKit crashing while loading a model during that setup (when a goal was created,
+    // the new home screen's 3D view and its model loads started together). So loads wait
+    // for the first 3D view, and run one at a time.
+    private static var isEngineReady = false
+    private static var engineWaiters: [CheckedContinuation<Void, Never>] = []
+    private static var lastLoad: Task<Void, Never>?
+
+    /// Called by every 3D view as it's created; only the first call matters.
+    static func markEngineReady() {
+        guard !isEngineReady else { return }
+        isEngineReady = true
+        let waiters = engineWaiters
+        engineWaiters = []
+        waiters.forEach { $0.resume() }
+    }
+
+    private static func waitForEngine() async {
+        guard !isEngineReady else { return }
+        await withCheckedContinuation { engineWaiters.append($0) }
+    }
+
     private static func loadedModel(for item: GoalItem) async -> Entity? {
         if let cached = modelCache[item.id] { return cached }
         if let inFlight = loading[item.id] { return await inFlight.value }
         guard let url = item.modelURL else { return nil }
-        let task = Task { @MainActor in try? await Entity(contentsOf: url) }
+        let previous = lastLoad
+        let task = Task { @MainActor () -> Entity? in
+            await previous?.value
+            await waitForEngine()
+            return try? await Entity(contentsOf: url)
+        }
+        lastLoad = Task { _ = await task.value }
         loading[item.id] = task
         let entity = await task.value
         loading[item.id] = nil
