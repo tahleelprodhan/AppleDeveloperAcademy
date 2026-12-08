@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8DF287EBA3CECE7A902D6AC1 /* LBLAccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08866030E3A72CB3BE8015D7 /* LBLAccessibilityAuditTests.swift */; };
+		4C29FED65103E5859A2F60D2 /* LBLFastTappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61FA7F5AA5AC4E4284A93DC7 /* LBLFastTappingTests.swift */; };
 		01D86DA71E699F2234AB0992 /* GoalProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219C3CC4860488D3CAB94A94 /* GoalProgressBar.swift */; };
 		076E8097E4A562B81F2B6865 /* ChooseMethodSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */; };
 		1FCF96064DD803FCD43B7454 /* Chore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A815C3F24C064EF71D1ADF1 /* Chore.swift */; };
@@ -76,6 +78,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		08866030E3A72CB3BE8015D7 /* LBLAccessibilityAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LBLAccessibilityAuditTests.swift; sourceTree = "<group>"; };
+		61FA7F5AA5AC4E4284A93DC7 /* LBLFastTappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LBLFastTappingTests.swift; sourceTree = "<group>"; };
+		0B45948BAA08FD8370E1D802 /* LBLUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LBLUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		03FD779E37D06B4257CA2B1B /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		09A4F4A6B0F37108E472E6F7 /* ChooseMethodSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseMethodSheet.swift; sourceTree = "<group>"; };
 		0FA86D43A29655AD1E00E577 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
@@ -135,6 +140,7 @@
 			isa = PBXGroup;
 			children = (
 				08866030E3A72CB3BE8015D7 /* LBLAccessibilityAuditTests.swift */,
+				61FA7F5AA5AC4E4284A93DC7 /* LBLFastTappingTests.swift */,
 			);
 			path = LBLUITests;
 			sourceTree = "<group>";
@@ -447,6 +453,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8DF287EBA3CECE7A902D6AC1 /* LBLAccessibilityAuditTests.swift in Sources */,
+				4C29FED65103E5859A2F60D2 /* LBLFastTappingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
