@@ -94,7 +94,9 @@ struct ChoresListView: View {
             Button("Delete chore", role: .destructive) {
                 if let chore = choreToDelete {
                     let title = chore.title
-                    withAnimation { ChoreRules.delete(chore, in: modelContext) }
+                    // No animation: an animated row could still read the deleted chore,
+                    // which crashes the database.
+                    ChoreRules.delete(chore, in: modelContext)
                     toastMessage = "\(title) deleted"
                 }
                 choreToDelete = nil
